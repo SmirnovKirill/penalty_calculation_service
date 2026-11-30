@@ -38,7 +38,7 @@ class PenaltyCalculationServiceTest : AbstractTest() {
     )
 
     assertEquals(days("25.02.2026", "26.02.2026", "27.02.2026"), result.reportingDelayPenalty.initialSubmissionDaysForCalculation)
-    assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026"), result.reportingDelayPenalty.grantReport.daysForCalculation)
+    assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026"), result.reportingDelayPenalty.grantReport.daysForCalculationRevisionsOnly)
     assertEquals(
       days("25.02.2026", "26.02.2026", "27.02.2026", "06.03.2026", "07.03.2026", "08.03.2026"),
       result.reportingDelayPenalty.totalDaysForCalculation
@@ -83,9 +83,9 @@ class PenaltyCalculationServiceTest : AbstractTest() {
     val result = service.calculateReportingDelayPenalty(request)
 
     assertEquals(days("26.02.2026", "27.02.2026"), result.initialSubmissionDaysForCalculation)
-    assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026", "09.03.2026"), result.grantReport.daysForCalculation)
-    assertEquals(days("06.03.2026"), result.extraBudgetReport.daysForCalculation)
-    assertEquals(emptyList<LocalDate>(), result.technicalReport.daysForCalculation)
+    assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026", "09.03.2026"), result.grantReport.daysForCalculationRevisionsOnly)
+    assertEquals(days("06.03.2026"), result.extraBudgetReport.daysForCalculationRevisionsOnly)
+    assertEquals(emptyList<LocalDate>(), result.technicalReport.daysForCalculationRevisionsOnly)
     assertEquals(
       days("26.02.2026", "27.02.2026", "06.03.2026", "07.03.2026", "08.03.2026", "09.03.2026"),
       result.totalOverdueDays
@@ -113,9 +113,9 @@ class PenaltyCalculationServiceTest : AbstractTest() {
       )
     )
 
-    assertEquals(days("11.03.2026"), result.grantReport.daysForCalculation)
-    assertEquals(days("06.03.2026"), result.extraBudgetReport.daysForCalculation)
-    assertEquals(days("07.03.2026"), result.technicalReport.daysForCalculation)
+    assertEquals(days("11.03.2026"), result.grantReport.daysForCalculationRevisionsOnly)
+    assertEquals(days("06.03.2026"), result.extraBudgetReport.daysForCalculationRevisionsOnly)
+    assertEquals(days("07.03.2026"), result.technicalReport.daysForCalculationRevisionsOnly)
     assertEquals(days("06.03.2026", "07.03.2026", "11.03.2026"), result.totalDaysForCalculation)
   }
 
@@ -169,7 +169,7 @@ class PenaltyCalculationServiceTest : AbstractTest() {
       days("05.03.2026", "05.03.2026", "13.03.2026", "18.03.2026"),
       result.grantReport.cases.map { it.plannedSubmissionDate }
     )
-    assertEquals(days("06.03.2026"), result.grantReport.daysForCalculation)
+    assertEquals(days("06.03.2026"), result.grantReport.daysForCalculationRevisionsOnly)
     assertEquals(1, result.extraBudgetReport.cases.single().caseNumber)
     assertEquals(1, result.technicalReport.cases.single().caseNumber)
   }
@@ -191,8 +191,8 @@ class PenaltyCalculationServiceTest : AbstractTest() {
 
     val result = service.calculateReportingDelayPenalty(request)
 
-    assertEquals(days("06.03.2026"), result.grantReport.daysForCalculation)
-    assertEquals(emptyList<LocalDate>(), result.extraBudgetReport.daysForCalculation)
+    assertEquals(days("06.03.2026"), result.grantReport.daysForCalculationRevisionsOnly)
+    assertEquals(emptyList<LocalDate>(), result.extraBudgetReport.daysForCalculationRevisionsOnly)
     assertEquals(days("06.03.2026"), result.totalDaysForCalculation)
   }
 
@@ -217,13 +217,13 @@ class PenaltyCalculationServiceTest : AbstractTest() {
 
     val reporting = result.reportingDelayPenalty
     val grant = reporting.grantReport
-    assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026", "09.03.2026", "10.03.2026"), grant.overdueDays)
-    assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026", "09.03.2026"), grant.daysToExclude)
-    assertEquals(days("10.03.2026"), grant.daysForCalculation)
+    assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026", "09.03.2026", "10.03.2026"), grant.overdueDaysRevisionsOnly)
+    assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026", "09.03.2026"), grant.daysToExcludeRevisionsOnly)
+    assertEquals(days("10.03.2026"), grant.daysForCalculationRevisionsOnly)
     assertEquals(date("05.03.2026"), grant.cases.single().plannedSubmissionDate)
     assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026", "09.03.2026"), grant.cases.single().daysToExclude)
-    assertEquals(emptyList<LocalDate>(), reporting.extraBudgetReport.daysToExclude)
-    assertEquals(emptyList<LocalDate>(), reporting.technicalReport.daysToExclude)
+    assertEquals(emptyList<LocalDate>(), reporting.extraBudgetReport.daysToExcludeRevisionsOnly)
+    assertEquals(emptyList<LocalDate>(), reporting.technicalReport.daysToExcludeRevisionsOnly)
     assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026", "09.03.2026"), reporting.totalDaysToExclude)
     assertEquals(days("10.03.2026"), reporting.totalDaysForCalculation)
     assertEquals(BigDecimal("46.67"), reporting.penalty)
@@ -246,9 +246,9 @@ class PenaltyCalculationServiceTest : AbstractTest() {
     )
 
     val reporting = result.reportingDelayPenalty
-    assertEquals(days("06.03.2026", "07.03.2026"), reporting.grantReport.daysToExclude)
-    assertEquals(emptyList<LocalDate>(), reporting.grantReport.daysForCalculation)
-    assertEquals(days("06.03.2026", "07.03.2026"), reporting.extraBudgetReport.daysForCalculation)
+    assertEquals(days("06.03.2026", "07.03.2026"), reporting.grantReport.daysToExcludeRevisionsOnly)
+    assertEquals(emptyList<LocalDate>(), reporting.grantReport.daysForCalculationRevisionsOnly)
+    assertEquals(days("06.03.2026", "07.03.2026"), reporting.extraBudgetReport.daysForCalculationRevisionsOnly)
     assertEquals(emptyList<LocalDate>(), reporting.totalDaysToExclude)
     assertEquals(days("06.03.2026", "07.03.2026"), reporting.totalDaysForCalculation)
     assertEquals(BigDecimal("93.33"), reporting.penalty)
@@ -273,10 +273,10 @@ class PenaltyCalculationServiceTest : AbstractTest() {
     )
 
     val reporting = result.reportingDelayPenalty
-    assertEquals(days("07.03.2026"), reporting.grantReport.daysToExclude)
-    assertEquals(days("07.03.2026"), reporting.extraBudgetReport.daysToExclude)
-    assertEquals(emptyList<LocalDate>(), reporting.technicalReport.daysToExclude)
-    assertEquals(emptyList<LocalDate>(), reporting.technicalReport.overdueDays)
+    assertEquals(days("07.03.2026"), reporting.grantReport.daysToExcludeRevisionsOnly)
+    assertEquals(days("07.03.2026"), reporting.extraBudgetReport.daysToExcludeRevisionsOnly)
+    assertEquals(emptyList<LocalDate>(), reporting.technicalReport.daysToExcludeRevisionsOnly)
+    assertEquals(emptyList<LocalDate>(), reporting.technicalReport.overdueDaysRevisionsOnly)
     assertEquals(days("06.03.2026", "07.03.2026"), reporting.totalOverdueDays)
     assertEquals(days("07.03.2026"), reporting.totalDaysToExclude)
     assertEquals(days("06.03.2026"), reporting.totalDaysForCalculation)
@@ -310,12 +310,12 @@ class PenaltyCalculationServiceTest : AbstractTest() {
     )
 
     val reporting = result.reportingDelayPenalty
-    assertEquals(days("06.03.2026", "07.03.2026"), reporting.grantReport.daysToExclude)
-    assertEquals(days("08.03.2026", "09.03.2026", "10.03.2026"), reporting.grantReport.daysForCalculation)
-    assertEquals(days("07.03.2026", "08.03.2026"), reporting.extraBudgetReport.daysToExclude)
-    assertEquals(days("06.03.2026"), reporting.extraBudgetReport.daysForCalculation)
-    assertEquals(days("08.03.2026", "09.03.2026"), reporting.technicalReport.daysToExclude)
-    assertEquals(days("06.03.2026", "07.03.2026"), reporting.technicalReport.daysForCalculation)
+    assertEquals(days("06.03.2026", "07.03.2026"), reporting.grantReport.daysToExcludeRevisionsOnly)
+    assertEquals(days("08.03.2026", "09.03.2026", "10.03.2026"), reporting.grantReport.daysForCalculationRevisionsOnly)
+    assertEquals(days("07.03.2026", "08.03.2026"), reporting.extraBudgetReport.daysToExcludeRevisionsOnly)
+    assertEquals(days("06.03.2026"), reporting.extraBudgetReport.daysForCalculationRevisionsOnly)
+    assertEquals(days("08.03.2026", "09.03.2026"), reporting.technicalReport.daysToExcludeRevisionsOnly)
+    assertEquals(days("06.03.2026", "07.03.2026"), reporting.technicalReport.daysForCalculationRevisionsOnly)
     assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026", "09.03.2026", "10.03.2026"), reporting.totalOverdueDays)
     assertEquals(emptyList<LocalDate>(), reporting.totalDaysToExclude)
     assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026", "09.03.2026", "10.03.2026"), reporting.totalDaysForCalculation)
@@ -380,9 +380,9 @@ class PenaltyCalculationServiceTest : AbstractTest() {
 
     val reporting = result.reportingDelayPenalty
     assertEquals(days("27.02.2026"), reporting.initialSubmissionDaysForCalculation)
-    assertEquals(days("06.03.2026"), reporting.grantReport.daysToExclude)
-    assertEquals(emptyList<LocalDate>(), reporting.extraBudgetReport.daysToExclude)
-    assertEquals(emptyList<LocalDate>(), reporting.technicalReport.daysToExclude)
+    assertEquals(days("06.03.2026"), reporting.grantReport.daysToExcludeRevisionsOnly)
+    assertEquals(emptyList<LocalDate>(), reporting.extraBudgetReport.daysToExcludeRevisionsOnly)
+    assertEquals(emptyList<LocalDate>(), reporting.technicalReport.daysToExcludeRevisionsOnly)
     assertEquals(days("27.02.2026", "06.03.2026"), reporting.totalOverdueDays)
     assertEquals(days("06.03.2026"), reporting.totalDaysToExclude)
     assertEquals(days("27.02.2026"), reporting.totalDaysForCalculation)

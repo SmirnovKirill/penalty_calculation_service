@@ -19,6 +19,8 @@ class CatalogController(private val catalogService: CatalogService) {
   @GetMapping(Paths.CATALOG)
   fun getCatalog(@PathVariable("catalogType") catalogType: CatalogTypeDto): CatalogDto = catalogService.get(CatalogType.fromDto(catalogType)).toDto()
 
+  private fun Catalog<*>.toDto(): CatalogDto = CatalogDto(type.dto, source.dto, csv)
+
   @PutMapping(Paths.CATALOG, consumes = [MediaType.TEXT_PLAIN_VALUE])
   fun saveCatalog(@PathVariable("catalogType") catalogType: CatalogTypeDto, @RequestBody csv: String): CatalogDto =
     catalogService.save(CatalogType.fromDto(catalogType), csv).toDto()
@@ -26,6 +28,4 @@ class CatalogController(private val catalogService: CatalogService) {
   @DeleteMapping(Paths.CATALOG)
   fun resetCatalog(@PathVariable("catalogType") catalogType: CatalogTypeDto): CatalogDto =
     catalogService.reset(CatalogType.fromDto(catalogType)).toDto()
-
-  private fun Catalog<*>.toDto(): CatalogDto = CatalogDto(type.dto, source.dto, csv)
 }

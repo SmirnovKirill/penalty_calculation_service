@@ -81,7 +81,7 @@ async function start() {
     ] },
   }));
   window.webContents.on('render-process-gone', () => {
-    if (!quitting) fail(new Error('Окно приложения неожиданно завершилось.'));
+    if (!quitting) fail(new Error('Окно приложения неожиданно закрылось.'));
   });
   window.once('ready-to-show', () => window.show());
   window.on('closed', () => { window = null; });

@@ -4,11 +4,14 @@ import com.ibm.icu.text.PluralRules
 import com.ibm.icu.text.RuleBasedNumberFormat
 import java.math.BigDecimal
 import java.math.BigInteger
+import java.text.NumberFormat
 import java.util.Locale
 
 object MoneyUtils {
   private val locale = Locale.forLanguageTag("ru")
   private val plurals = PluralRules.forLocale(locale)
+
+  fun formatMoney(amount: BigDecimal): String = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("ru-RU")).format(amount)
 
   fun moneyInWords(amount: BigDecimal): String {
     val rubles = amount.toBigInteger()

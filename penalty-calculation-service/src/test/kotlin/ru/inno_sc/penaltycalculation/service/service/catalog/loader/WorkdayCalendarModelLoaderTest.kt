@@ -437,6 +437,6 @@ class WorkdayCalendarModelLoaderTest {
 
     val error = assertThrows(CatalogValidationException::class.java) { loader.load(csv) }
 
-    assertEquals("Календарь за 2026 год: одна дата указана и выходной, и рабочей.", error.message)
+    assertEquals("Календарь за 2026 год: одна дата указана и как выходная, и как рабочая.", error.message)
   }
 }

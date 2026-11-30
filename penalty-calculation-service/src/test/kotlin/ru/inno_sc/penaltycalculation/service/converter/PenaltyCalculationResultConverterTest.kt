@@ -9,12 +9,11 @@ import ru.inno_sc.penaltycalculation.api.penalty.response.ReportRevisionDto
 import ru.inno_sc.penaltycalculation.api.penalty.response.ReportingDelayPenaltyDto
 import ru.inno_sc.penaltycalculation.api.penalty.response.StageCompletionPenaltyDto
 import ru.inno_sc.penaltycalculation.service.AbstractTest
-import ru.inno_sc.penaltycalculation.service.AbstractTest.Companion.date
-import ru.inno_sc.penaltycalculation.service.domain.PenaltyCalculationResult
-import ru.inno_sc.penaltycalculation.service.domain.ReportRevision
-import ru.inno_sc.penaltycalculation.service.domain.ReportRevisionCase
-import ru.inno_sc.penaltycalculation.service.domain.ReportingDelayPenalty
-import ru.inno_sc.penaltycalculation.service.domain.StageCompletionPenalty
+import ru.inno_sc.penaltycalculation.service.domain.calculation.PenaltyCalculationResult
+import ru.inno_sc.penaltycalculation.service.domain.calculation.ReportInfo
+import ru.inno_sc.penaltycalculation.service.domain.calculation.ReportRevisionCase
+import ru.inno_sc.penaltycalculation.service.domain.calculation.ReportingDelayPenalty
+import ru.inno_sc.penaltycalculation.service.domain.calculation.StageCompletionPenalty
 
 class PenaltyCalculationResultConverterTest : AbstractTest() {
   @Test
@@ -37,8 +36,11 @@ class PenaltyCalculationResultConverterTest : AbstractTest() {
       calculationDate = date("28.10.2026"),
       keyRatePercent = BigDecimal("14.50"),
       reportingDelayPenalty = ReportingDelayPenalty(
+        reportPlannedSubmissionDate = date("10.11.2025"),
+        reportActualSubmissionDate = date("12.11.2025"),
         initialSubmissionDaysForCalculation = initialSubmissionDaysForCalculation,
-        grantReport = ReportRevision(
+        grantReport = ReportInfo(
+          reportApprovalDate = date("19.11.2025"),
           cases = listOf(
             ReportRevisionCase(
               caseNumber = 1,
@@ -51,28 +53,44 @@ class PenaltyCalculationResultConverterTest : AbstractTest() {
               daysForCalculation = grantReportDaysForCalculation,
             )
           ),
-          overdueDays = grantReportOverdueDays,
-          daysToExclude = grantReportDaysToExclude,
-          daysForCalculation = grantReportDaysForCalculation,
+          totalOverdueDays = initialSubmissionDaysForCalculation + grantReportOverdueDays,
+          totalDaysToExclude = grantReportDaysToExclude,
+          totalDaysForCalculation = initialSubmissionDaysForCalculation + grantReportDaysForCalculation,
+          overdueDaysRevisionsOnly = grantReportOverdueDays,
+          daysToExcludeRevisionsOnly = grantReportDaysToExclude,
+          daysForCalculationRevisionsOnly = grantReportDaysForCalculation,
         ),
-        extraBudgetReport = ReportRevision(
+        extraBudgetReport = ReportInfo(
+          reportApprovalDate = date("19.11.2025"),
           cases = emptyList(),
-          overdueDays = extraBudgetReportDays,
-          daysToExclude = extraBudgetReportDays,
-          daysForCalculation = emptyList(),
+          totalOverdueDays = initialSubmissionDaysForCalculation + extraBudgetReportDays,
+          totalDaysToExclude = extraBudgetReportDays,
+          totalDaysForCalculation = initialSubmissionDaysForCalculation,
+          overdueDaysRevisionsOnly = extraBudgetReportDays,
+          daysToExcludeRevisionsOnly = extraBudgetReportDays,
+          daysForCalculationRevisionsOnly = emptyList(),
         ),
-        technicalReport = ReportRevision(
+        technicalReport = ReportInfo(
+          reportApprovalDate = date("20.11.2025"),
           cases = emptyList(),
-          overdueDays = technicalReportDays,
-          daysToExclude = emptyList(),
-          daysForCalculation = technicalReportDays,
+          totalOverdueDays = initialSubmissionDaysForCalculation + technicalReportDays,
+          totalDaysToExclude = emptyList(),
+          totalDaysForCalculation = initialSubmissionDaysForCalculation + technicalReportDays,
+          overdueDaysRevisionsOnly = technicalReportDays,
+          daysToExcludeRevisionsOnly = emptyList(),
+          daysForCalculationRevisionsOnly = technicalReportDays,
         ),
         totalOverdueDays = totalOverdueDays,
         totalDaysToExclude = totalDaysToExclude,
         totalDaysForCalculation = totalDaysForCalculation,
         penalty = BigDecimal("1933.34"),
+        totalOverdueDaysRevisionsOnly = grantReportOverdueDays + technicalReportDays,
+        totalDaysToExcludeRevisionsOnly = grantReportDaysToExclude,
+        totalDaysForCalculationRevisionsOnly = grantReportDaysForCalculation + technicalReportDays,
       ),
       stageCompletionPenalty = StageCompletionPenalty(
+        plannedCompletionDate = date("19.11.2025"),
+        actualCompletionDate = date("20.11.2025"),
         overdueDays = technicalReportDays,
         penalty = BigDecimal("483.34"),
       ),

@@ -14,7 +14,7 @@ import ru.inno_sc.penaltycalculation.service.service.catalog.CatalogService
 import ru.inno_sc.penaltycalculation.service.service.catalog.loader.CatalogModelLoader
 import ru.inno_sc.penaltycalculation.service.service.catalog.loader.KeyRateCatalogModelLoader
 import ru.inno_sc.penaltycalculation.service.service.catalog.loader.WorkdayCalendarModelLoader
-import ru.inno_sc.penaltycalculation.service.service.excel.PenaltyCalculationExcelService
+import ru.inno_sc.penaltycalculation.service.service.excel.ExcelPenaltyCalculationService
 import ru.inno_sc.penaltycalculation.service.validation.PenaltyCalculationValidator
 
 @Configuration
@@ -26,7 +26,7 @@ import ru.inno_sc.penaltycalculation.service.validation.PenaltyCalculationValida
   PenaltyCalculationValidator::class,
   ReportRevisionPlannedDateService::class,
   PenaltyCalculationService::class,
-  PenaltyCalculationExcelService::class,
+  ExcelPenaltyCalculationService::class,
 )
 class ServiceConfig {
   @Bean

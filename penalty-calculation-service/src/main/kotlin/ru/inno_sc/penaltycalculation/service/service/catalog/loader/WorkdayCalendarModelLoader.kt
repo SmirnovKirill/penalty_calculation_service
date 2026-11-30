@@ -54,7 +54,7 @@ class WorkdayCalendarModelLoader : CatalogModelLoader<WorkdayCalendarModel>() {
         )
       }
       if (calendar.daysOff.intersect(calendar.workingDays).isNotEmpty()) {
-        throw CatalogValidationException("Календарь за ${calendar.year} год: одна дата указана и выходной, и рабочей.")
+        throw CatalogValidationException("Календарь за ${calendar.year} год: одна дата указана и как выходная, и как рабочая.")
       }
     }
     if (model.years.map { it.year }.zipWithNext().any { (previous, next) -> next != previous + 1 }) {

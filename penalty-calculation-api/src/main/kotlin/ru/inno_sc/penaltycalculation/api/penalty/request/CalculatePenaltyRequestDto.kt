@@ -28,6 +28,16 @@ data class ReportCaseDto(
   val remarksCorrected: Boolean = true,
 )
 
+data class DaysToExcludeDto(
+  val days: List<LocalDate> = emptyList(),
+  val dayRanges: List<DayRangeDto> = emptyList(),
+)
+
+data class DayRangeDto(
+  val startDate: LocalDate,
+  val endDate: LocalDate,
+)
+
 data class ExtraBudgetReportDto(
   val cases: List<ReportCaseDto>,
   val reportApprovalDate: LocalDate,
@@ -40,14 +50,4 @@ data class TechnicalReportDto(
   val plannedCompletionDate: LocalDate,
   val actualCompletionDate: LocalDate,
   val daysToExclude: DaysToExcludeDto
-)
-
-data class DaysToExcludeDto(
-  val days: List<LocalDate> = emptyList(),
-  val dayRanges: List<DayRangeDto> = emptyList(),
-)
-
-data class DayRangeDto(
-  val startDate: LocalDate,
-  val endDate: LocalDate,
 )

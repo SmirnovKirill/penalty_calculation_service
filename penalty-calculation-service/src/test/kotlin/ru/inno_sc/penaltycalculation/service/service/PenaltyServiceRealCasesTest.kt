@@ -44,37 +44,40 @@ class PenaltyServiceRealCasesTest {
 
     // Доработка отчётов
     // 1.2 Грант
-    assertEquals(listOf(date("12.03.2026"), date("18.03.2026")), result.reportingDelayPenalty.grantReport.overdueDays)
-    assertEquals(2, result.reportingDelayPenalty.grantReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.grantReport.daysToExclude)
+    assertEquals(listOf(date("12.03.2026"), date("18.03.2026")), result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly)
+    assertEquals(2, result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.grantReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.grantReport.overdueDays,
-      result.reportingDelayPenalty.grantReport.daysForCalculation
+      result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.grantReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(2, result.reportingDelayPenalty.grantReport.daysForCalculation.size)
+    assertEquals(2, result.reportingDelayPenalty.grantReport.daysForCalculationRevisionsOnly.size)
 
     // 1.3 Внебюджет
-    assertEquals(listOf(date("12.03.2026"), date("18.03.2026"), date("19.03.2026")), result.reportingDelayPenalty.extraBudgetReport.overdueDays)
-    assertEquals(3, result.reportingDelayPenalty.extraBudgetReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.extraBudgetReport.daysToExclude)
     assertEquals(
-      result.reportingDelayPenalty.extraBudgetReport.overdueDays,
-      result.reportingDelayPenalty.extraBudgetReport.daysForCalculation
+      listOf(date("12.03.2026"), date("18.03.2026"), date("19.03.2026")),
+      result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly,
     )
-    assertEquals(3, result.reportingDelayPenalty.extraBudgetReport.daysForCalculation.size)
+    assertEquals(3, result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.extraBudgetReport.daysToExcludeRevisionsOnly)
+    assertEquals(
+      result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.extraBudgetReport.daysForCalculationRevisionsOnly
+    )
+    assertEquals(3, result.reportingDelayPenalty.extraBudgetReport.daysForCalculationRevisionsOnly.size)
 
     // 1.4 Технический отчёт
     assertEquals(
       dateRange("30.01.2026", "16.02.2026") + listOf(date("12.03.2026")),
-      result.reportingDelayPenalty.technicalReport.overdueDays
+      result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly
     )
-    assertEquals(19, result.reportingDelayPenalty.technicalReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.technicalReport.daysToExclude)
+    assertEquals(19, result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.technicalReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.technicalReport.overdueDays,
-      result.reportingDelayPenalty.technicalReport.daysForCalculation
+      result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.technicalReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(19, result.reportingDelayPenalty.technicalReport.daysForCalculation.size)
+    assertEquals(19, result.reportingDelayPenalty.technicalReport.daysForCalculationRevisionsOnly.size)
 
     // 1.5 Итого
     assertEquals(
@@ -126,41 +129,41 @@ class PenaltyServiceRealCasesTest {
     // 1.2 Грант
     assertEquals(
       dateRange("28.10.2025", "30.10.2025") + dateRange("06.11.2025", "18.11.2025"),
-      result.reportingDelayPenalty.grantReport.overdueDays
+      result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly
     )
-    assertEquals(16, result.reportingDelayPenalty.grantReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.grantReport.daysToExclude)
+    assertEquals(16, result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.grantReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.grantReport.overdueDays,
-      result.reportingDelayPenalty.grantReport.daysForCalculation
+      result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.grantReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(16, result.reportingDelayPenalty.grantReport.daysForCalculation.size)
+    assertEquals(16, result.reportingDelayPenalty.grantReport.daysForCalculationRevisionsOnly.size)
 
     // 1.3 Внебюджет
     assertEquals(
       dateRange("28.10.2025", "30.10.2025") + dateRange("06.11.2025", "18.11.2025"),
-      result.reportingDelayPenalty.extraBudgetReport.overdueDays
+      result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly
     )
-    assertEquals(16, result.reportingDelayPenalty.extraBudgetReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.extraBudgetReport.daysToExclude)
+    assertEquals(16, result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.extraBudgetReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.extraBudgetReport.overdueDays,
-      result.reportingDelayPenalty.extraBudgetReport.daysForCalculation
+      result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.extraBudgetReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(16, result.reportingDelayPenalty.extraBudgetReport.daysForCalculation.size)
+    assertEquals(16, result.reportingDelayPenalty.extraBudgetReport.daysForCalculationRevisionsOnly.size)
 
     // 1.4 Технический отчёт
     assertEquals(
       dateRange("21.10.2025", "18.11.2025"),
-      result.reportingDelayPenalty.technicalReport.overdueDays
+      result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly
     )
-    assertEquals(29, result.reportingDelayPenalty.technicalReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.technicalReport.daysToExclude)
+    assertEquals(29, result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.technicalReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.technicalReport.overdueDays,
-      result.reportingDelayPenalty.technicalReport.daysForCalculation
+      result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.technicalReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(29, result.reportingDelayPenalty.technicalReport.daysForCalculation.size)
+    assertEquals(29, result.reportingDelayPenalty.technicalReport.daysForCalculationRevisionsOnly.size)
 
     // 1.5 Итого
     assertEquals(
@@ -209,42 +212,42 @@ class PenaltyServiceRealCasesTest {
     // 1.2 Грант
     assertEquals(
       dateRange("09.10.2024", "10.10.2024") + listOf(date("16.01.2025")) + dateRange("12.02.2025", "21.02.2025"),
-      result.reportingDelayPenalty.grantReport.overdueDays
+      result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly
     )
-    assertEquals(13, result.reportingDelayPenalty.grantReport.overdueDays.size)
+    assertEquals(13, result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly.size)
     assertEquals(
       dateRange("12.02.2025", "21.02.2025"),
-      result.reportingDelayPenalty.grantReport.daysToExclude
+      result.reportingDelayPenalty.grantReport.daysToExcludeRevisionsOnly
     )
-    assertEquals(10, result.reportingDelayPenalty.grantReport.daysToExclude.size)
+    assertEquals(10, result.reportingDelayPenalty.grantReport.daysToExcludeRevisionsOnly.size)
     assertEquals(
       listOf(date("09.10.2024"), date("10.10.2024"), date("16.01.2025")),
-      result.reportingDelayPenalty.grantReport.daysForCalculation
+      result.reportingDelayPenalty.grantReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(3, result.reportingDelayPenalty.grantReport.daysForCalculation.size)
+    assertEquals(3, result.reportingDelayPenalty.grantReport.daysForCalculationRevisionsOnly.size)
 
     // 1.3 Внебюджет
     assertEquals(
       listOf(date("09.10.2024")) + dateRange("12.02.2025", "21.02.2025"),
-      result.reportingDelayPenalty.extraBudgetReport.overdueDays
+      result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly
     )
-    assertEquals(11, result.reportingDelayPenalty.extraBudgetReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.extraBudgetReport.daysToExclude)
+    assertEquals(11, result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.extraBudgetReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.extraBudgetReport.overdueDays,
-      result.reportingDelayPenalty.extraBudgetReport.daysForCalculation
+      result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.extraBudgetReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(11, result.reportingDelayPenalty.extraBudgetReport.daysForCalculation.size)
+    assertEquals(11, result.reportingDelayPenalty.extraBudgetReport.daysForCalculationRevisionsOnly.size)
 
     // 1.4 Технический отчёт
-    assertEquals(listOf(date("10.10.2024")), result.reportingDelayPenalty.technicalReport.overdueDays)
-    assertEquals(1, result.reportingDelayPenalty.technicalReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.technicalReport.daysToExclude)
+    assertEquals(listOf(date("10.10.2024")), result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly)
+    assertEquals(1, result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.technicalReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.technicalReport.overdueDays,
-      result.reportingDelayPenalty.technicalReport.daysForCalculation
+      result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.technicalReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(1, result.reportingDelayPenalty.technicalReport.daysForCalculation.size)
+    assertEquals(1, result.reportingDelayPenalty.technicalReport.daysForCalculationRevisionsOnly.size)
 
     // 1.5 Итого
     assertEquals(
@@ -290,38 +293,38 @@ class PenaltyServiceRealCasesTest {
     // 1.2 Грант
     assertEquals(
       dateRange("27.05.2026", "29.05.2026"),
-      result.reportingDelayPenalty.grantReport.overdueDays
+      result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly
     )
-    assertEquals(3, result.reportingDelayPenalty.grantReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.grantReport.daysToExclude)
+    assertEquals(3, result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.grantReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.grantReport.overdueDays,
-      result.reportingDelayPenalty.grantReport.daysForCalculation
+      result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.grantReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(3, result.reportingDelayPenalty.grantReport.daysForCalculation.size)
+    assertEquals(3, result.reportingDelayPenalty.grantReport.daysForCalculationRevisionsOnly.size)
 
     // 1.3 Внебюджет
-    assertEquals(listOf(date("29.05.2026")), result.reportingDelayPenalty.extraBudgetReport.overdueDays)
-    assertEquals(1, result.reportingDelayPenalty.extraBudgetReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.extraBudgetReport.daysToExclude)
+    assertEquals(listOf(date("29.05.2026")), result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly)
+    assertEquals(1, result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.extraBudgetReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.extraBudgetReport.overdueDays,
-      result.reportingDelayPenalty.extraBudgetReport.daysForCalculation
+      result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.extraBudgetReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(1, result.reportingDelayPenalty.extraBudgetReport.daysForCalculation.size)
+    assertEquals(1, result.reportingDelayPenalty.extraBudgetReport.daysForCalculationRevisionsOnly.size)
 
     // 1.4 Технический отчёт
     assertEquals(
       dateRange("04.07.2026", "06.07.2026"),
-      result.reportingDelayPenalty.technicalReport.overdueDays
+      result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly
     )
-    assertEquals(3, result.reportingDelayPenalty.technicalReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.technicalReport.daysToExclude)
+    assertEquals(3, result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.technicalReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.technicalReport.overdueDays,
-      result.reportingDelayPenalty.technicalReport.daysForCalculation
+      result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.technicalReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(3, result.reportingDelayPenalty.technicalReport.daysForCalculation.size)
+    assertEquals(3, result.reportingDelayPenalty.technicalReport.daysForCalculationRevisionsOnly.size)
 
     // 1.5 Итого
     assertEquals(
@@ -365,37 +368,37 @@ class PenaltyServiceRealCasesTest {
 
     // Доработка отчётов
     // 1.2 Грант
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.grantReport.overdueDays)
-    assertEquals(0, result.reportingDelayPenalty.grantReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.grantReport.daysToExclude)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly)
+    assertEquals(0, result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.grantReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.grantReport.overdueDays,
-      result.reportingDelayPenalty.grantReport.daysForCalculation
+      result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.grantReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(0, result.reportingDelayPenalty.grantReport.daysForCalculation.size)
+    assertEquals(0, result.reportingDelayPenalty.grantReport.daysForCalculationRevisionsOnly.size)
 
     // 1.3 Внебюджет
     assertEquals(
       dateRange("20.06.2026", "22.06.2026"),
-      result.reportingDelayPenalty.extraBudgetReport.overdueDays
+      result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly
     )
-    assertEquals(3, result.reportingDelayPenalty.extraBudgetReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.extraBudgetReport.daysToExclude)
+    assertEquals(3, result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.extraBudgetReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.extraBudgetReport.overdueDays,
-      result.reportingDelayPenalty.extraBudgetReport.daysForCalculation
+      result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.extraBudgetReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(3, result.reportingDelayPenalty.extraBudgetReport.daysForCalculation.size)
+    assertEquals(3, result.reportingDelayPenalty.extraBudgetReport.daysForCalculationRevisionsOnly.size)
 
     // 1.4 Технический отчёт
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.technicalReport.overdueDays)
-    assertEquals(0, result.reportingDelayPenalty.technicalReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.technicalReport.daysToExclude)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly)
+    assertEquals(0, result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.technicalReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.technicalReport.overdueDays,
-      result.reportingDelayPenalty.technicalReport.daysForCalculation
+      result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.technicalReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(0, result.reportingDelayPenalty.technicalReport.daysForCalculation.size)
+    assertEquals(0, result.reportingDelayPenalty.technicalReport.daysForCalculationRevisionsOnly.size)
 
     // 1.5 Итого
     assertEquals(
@@ -442,40 +445,40 @@ class PenaltyServiceRealCasesTest {
 
     // Доработка отчётов
     // 1.2 Грант
-    assertEquals(listOf(date("23.06.2026")), result.reportingDelayPenalty.grantReport.overdueDays)
-    assertEquals(1, result.reportingDelayPenalty.grantReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.grantReport.daysToExclude)
+    assertEquals(listOf(date("23.06.2026")), result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly)
+    assertEquals(1, result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.grantReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.grantReport.overdueDays,
-      result.reportingDelayPenalty.grantReport.daysForCalculation
+      result.reportingDelayPenalty.grantReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.grantReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(1, result.reportingDelayPenalty.grantReport.daysForCalculation.size)
+    assertEquals(1, result.reportingDelayPenalty.grantReport.daysForCalculationRevisionsOnly.size)
 
     // 1.3 Внебюджет
     assertEquals(
       dateRange("23.12.2025", "26.12.2025"),
-      result.reportingDelayPenalty.extraBudgetReport.overdueDays
+      result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly
     )
-    assertEquals(4, result.reportingDelayPenalty.extraBudgetReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.extraBudgetReport.daysToExclude)
+    assertEquals(4, result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.extraBudgetReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.extraBudgetReport.overdueDays,
-      result.reportingDelayPenalty.extraBudgetReport.daysForCalculation
+      result.reportingDelayPenalty.extraBudgetReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.extraBudgetReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(4, result.reportingDelayPenalty.extraBudgetReport.daysForCalculation.size)
+    assertEquals(4, result.reportingDelayPenalty.extraBudgetReport.daysForCalculationRevisionsOnly.size)
 
     // 1.4 Технический отчёт
     assertEquals(
       dateRange("13.12.2025", "25.05.2026") + dateRange("02.06.2026", "16.06.2026"),
-      result.reportingDelayPenalty.technicalReport.overdueDays
+      result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly
     )
-    assertEquals(179, result.reportingDelayPenalty.technicalReport.overdueDays.size)
-    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.technicalReport.daysToExclude)
+    assertEquals(179, result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly.size)
+    assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.technicalReport.daysToExcludeRevisionsOnly)
     assertEquals(
-      result.reportingDelayPenalty.technicalReport.overdueDays,
-      result.reportingDelayPenalty.technicalReport.daysForCalculation
+      result.reportingDelayPenalty.technicalReport.overdueDaysRevisionsOnly,
+      result.reportingDelayPenalty.technicalReport.daysForCalculationRevisionsOnly
     )
-    assertEquals(179, result.reportingDelayPenalty.technicalReport.daysForCalculation.size)
+    assertEquals(179, result.reportingDelayPenalty.technicalReport.daysForCalculationRevisionsOnly.size)
 
     // 1.5 Итого
     assertEquals(

@@ -1,21 +1,19 @@
 package ru.inno_sc.penaltycalculation.service.converter
 
-import java.math.BigDecimal
-import java.text.NumberFormat
-import java.util.Locale
 import ru.inno_sc.penaltycalculation.api.penalty.response.PenaltyCalculationResultDto
 import ru.inno_sc.penaltycalculation.api.penalty.response.ReportRevisionCaseDto
 import ru.inno_sc.penaltycalculation.api.penalty.response.ReportRevisionDto
 import ru.inno_sc.penaltycalculation.api.penalty.response.ReportingDelayPenaltyDto
 import ru.inno_sc.penaltycalculation.api.penalty.response.StageCompletionPenaltyDto
 import ru.inno_sc.penaltycalculation.service.config.CommonConfig.Companion.DATE_FORMATTER
-import ru.inno_sc.penaltycalculation.service.domain.PenaltyCalculationResult
-import ru.inno_sc.penaltycalculation.service.domain.ReportRevision
+import ru.inno_sc.penaltycalculation.service.domain.calculation.PenaltyCalculationResult
+import ru.inno_sc.penaltycalculation.service.domain.calculation.ReportInfo
+import ru.inno_sc.penaltycalculation.service.util.MoneyUtils
 
 fun PenaltyCalculationResult.toDto(): PenaltyCalculationResultDto = PenaltyCalculationResultDto(
   stageNumber = stageNumber,
   contractNumber = contractNumber,
-  stageAmount = money(stageAmount),
+  stageAmount = MoneyUtils.formatMoney(stageAmount),
   calculationDate = calculationDate.format(DATE_FORMATTER),
   keyRatePercent = "${keyRatePercent.stripTrailingZeros().toPlainString()}%",
   reportingDelayPenalty = ReportingDelayPenaltyDto(
@@ -26,17 +24,17 @@ fun PenaltyCalculationResult.toDto(): PenaltyCalculationResultDto = PenaltyCalcu
     totalOverdueDays = reportingDelayPenalty.totalOverdueDays,
     totalDaysToExclude = reportingDelayPenalty.totalDaysToExclude,
     totalDaysForCalculation = reportingDelayPenalty.totalDaysForCalculation,
-    penalty = money(reportingDelayPenalty.penalty),
+    penalty = MoneyUtils.formatMoney(reportingDelayPenalty.penalty),
   ),
   stageCompletionPenalty = StageCompletionPenaltyDto(
     overdueDays = stageCompletionPenalty.overdueDays,
-    penalty = money(stageCompletionPenalty.penalty),
+    penalty = MoneyUtils.formatMoney(stageCompletionPenalty.penalty),
   ),
   totalDaysForCalculation = totalDaysForCalculation,
-  totalPenalty = money(totalPenalty),
+  totalPenalty = MoneyUtils.formatMoney(totalPenalty),
 )
 
-private fun ReportRevision.toDto() = ReportRevisionDto(
+private fun ReportInfo.toDto() = ReportRevisionDto(
   cases = cases.map { case ->
     ReportRevisionCaseDto(
       caseNumber = case.caseNumber,
@@ -49,9 +47,7 @@ private fun ReportRevision.toDto() = ReportRevisionDto(
       daysForCalculation = case.daysForCalculation,
     )
   },
-  overdueDays = overdueDays,
-  daysToExclude = daysToExclude,
-  daysForCalculation = daysForCalculation,
+  overdueDays = overdueDaysRevisionsOnly,
+  daysToExclude = daysToExcludeRevisionsOnly,
+  daysForCalculation = daysForCalculationRevisionsOnly,
 )
-
-private fun money(value: BigDecimal): String = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("ru-RU")).format(value)

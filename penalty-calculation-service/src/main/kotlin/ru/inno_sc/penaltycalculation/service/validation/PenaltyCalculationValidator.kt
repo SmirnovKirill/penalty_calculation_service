@@ -58,6 +58,16 @@ class PenaltyCalculationValidator {
     )
   }
 
+  private fun validateDate(date: LocalDate, label: String, calculationDate: LocalDate) {
+    require(!date.isBefore(MIN_SUPPORTED_DATE)) {
+      "$label: дата не может быть раньше ${MIN_SUPPORTED_DATE.format(DATE_FORMATTER)}."
+    }
+    require(!date.isAfter(MAX_SUPPORTED_DATE)) {
+      "$label: дата не может быть позже ${MAX_SUPPORTED_DATE.format(DATE_FORMATTER)}."
+    }
+    require(!date.isAfter(calculationDate)) { "$label: дата не может быть в будущем." }
+  }
+
   private fun validateReport(
     name: String,
     cases: List<ReportCaseDto>,
@@ -111,16 +121,6 @@ class PenaltyCalculationValidator {
         "$label: начало периода не может предшествовать плановой дате подачи отчётности."
       }
     }
-  }
-
-  private fun validateDate(date: LocalDate, label: String, calculationDate: LocalDate) {
-    require(!date.isBefore(MIN_SUPPORTED_DATE)) {
-      "$label: дата не может быть раньше ${MIN_SUPPORTED_DATE.format(DATE_FORMATTER)}."
-    }
-    require(!date.isAfter(MAX_SUPPORTED_DATE)) {
-      "$label: дата не может быть позже ${MAX_SUPPORTED_DATE.format(DATE_FORMATTER)}."
-    }
-    require(!date.isAfter(calculationDate)) { "$label: дата не может быть в будущем." }
   }
 
   private companion object {

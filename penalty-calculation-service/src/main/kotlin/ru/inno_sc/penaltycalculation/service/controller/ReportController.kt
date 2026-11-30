@@ -19,15 +19,16 @@ import ru.inno_sc.penaltycalculation.api.reportrevision.ReportRevisionPlannedDat
 import ru.inno_sc.penaltycalculation.service.config.CommonConfig.Companion.DATE_FORMATTER
 import ru.inno_sc.penaltycalculation.service.config.CommonConfig.Companion.DATE_PATTERN
 import ru.inno_sc.penaltycalculation.service.converter.toDto
+import ru.inno_sc.penaltycalculation.service.domain.calculation.ExcelPenaltyCalculationResult
 import ru.inno_sc.penaltycalculation.service.service.PenaltyCalculationService
 import ru.inno_sc.penaltycalculation.service.service.ReportRevisionPlannedDateService
-import ru.inno_sc.penaltycalculation.service.service.excel.PenaltyCalculationExcelService
+import ru.inno_sc.penaltycalculation.service.service.excel.ExcelPenaltyCalculationService
 
 @RestController
 class ReportController(
   private val reportRevisionPlannedDateService: ReportRevisionPlannedDateService,
   private val penaltyCalculationService: PenaltyCalculationService,
-  private val penaltyCalculationExcelService: PenaltyCalculationExcelService,
+  private val excelPenaltyCalculationService: ExcelPenaltyCalculationService,
 ) {
   @PostMapping(Paths.CALCULATE_PENALTY)
   fun calculatePenalty(@RequestBody request: CalculatePenaltyRequestDto): PenaltyCalculationResultDto = penaltyCalculationService.calculate(
@@ -36,8 +37,8 @@ class ReportController(
 
   @PostMapping(Paths.EXPORT_PENALTY)
   fun exportPenalty(@RequestBody request: CalculatePenaltyRequestDto): ResponseEntity<ByteArray> {
-    val calculation = penaltyCalculationService.calculate(request).toDto()
-    val xlsxBytes = penaltyCalculationExcelService.generate(request, calculation)
+    val calculation = penaltyCalculationService.calculate(request)
+    val xlsxBytes = excelPenaltyCalculationService.generate(ExcelPenaltyCalculationResult(calculation))
     val fileName = "${request.contractNumber}_№${request.stageNumber}_${request.calculationDate.format(DATE_FORMATTER)}.xlsx"
     return ResponseEntity.ok()
       .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
