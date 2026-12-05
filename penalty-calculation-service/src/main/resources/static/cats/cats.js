@@ -5,12 +5,12 @@ calculationCat.innerHTML = '<img src="/cats/cat-calculation.gif" alt="Кот н�
 calculationCat.addEventListener('cancel', event => event.preventDefault());
 document.body.append(calculationCat);
 
-function showCalculationCat() {
+export function showCalculationCat() {
   calculationCat.showModal();
   return new Promise(resolve => setTimeout(resolve, 2000));
 }
 
-function hideCalculationCat() {
+export function hideCalculationCat() {
   calculationCat.close();
 }
 

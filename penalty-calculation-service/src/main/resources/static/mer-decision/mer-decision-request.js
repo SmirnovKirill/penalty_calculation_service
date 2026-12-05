@@ -1,0 +1,56 @@
+import { checkDateFields, checkObjectFields } from '../calculation-ui.js';
+import { isAmountDraft, normalizeAmount } from '../form-validation.js';
+import { checkDaysToExclude, checkReportCases, readDaysToExclude, readReportCases } from '../report-request.js';
+
+export function getRequestData(reportForm) {
+  const value = name => reportForm.elements.namedItem(name).value;
+  const stageNumber = value('stageNumber');
+  const grantReport = reportForm.querySelector('#mer-decision-grant-report');
+  const extraBudgetReport = reportForm.querySelector('#mer-decision-extra-budget-report');
+  const technicalReport = reportForm.querySelector('#mer-decision-technical-report');
+
+  return {
+    formatVersion: 1,
+    stageNumber: stageNumber ? Number(stageNumber) : null,
+    contractNumber: `Г-00${value('contractNumber')}`,
+    stageAmount: normalizeAmount(value('stageAmount')),
+    reportPlannedSubmissionDate: value('reportPlannedSubmissionDate'),
+    reportActualSubmissionDate: value('reportActualSubmissionDate'),
+    grantReport: getReportRequestData(grantReport),
+    extraBudgetReport: getReportRequestData(extraBudgetReport),
+    technicalReport: {
+      ...getReportRequestData(technicalReport),
+      plannedCompletionDate: value('plannedCompletionDate'),
+      actualCompletionDate: value('actualCompletionDate'),
+    },
+    calculationDate: value('calculationDate'),
+  };
+}
+
+function getReportRequestData(panel) {
+  return {
+    cases: readReportCases(panel),
+    reportApprovalDate: panel.querySelector('[name="reportApprovalDate"]').value,
+    daysToExclude: readDaysToExclude(panel),
+  };
+}
+
+export function checkRequestData(data) {
+  const reports = ['grantReport', 'extraBudgetReport', 'technicalReport'];
+  checkObjectFields(data, 'Запрос', ['formatVersion', 'stageNumber', 'contractNumber', 'stageAmount', 'reportPlannedSubmissionDate', 'reportActualSubmissionDate', ...reports, 'calculationDate']);
+  if (data.formatVersion !== 1) throw Error('formatVersion: поддерживается только версия 1.');
+  if ('stageNumber' in data && data.stageNumber !== null && (!Number.isInteger(data.stageNumber) || data.stageNumber < 1 || data.stageNumber > 10)) throw Error('stageNumber: укажите номер этапа целым числом от 1 до 10.');
+  if ('contractNumber' in data && (typeof data.contractNumber !== 'string' || !/^Г-00\d{0,2}$/.test(data.contractNumber))) throw Error('contractNumber: ожидается номер с префиксом Г-00 и двумя цифрами.');
+  if ('stageAmount' in data && typeof data.stageAmount !== 'string') throw Error('stageAmount: передайте сумму строкой для сохранения точности.');
+  if ('stageAmount' in data && !isAmountDraft(data.stageAmount)) throw Error('stageAmount: укажите только цифры и до двух знаков после запятой.');
+  checkDateFields(data, 'Запрос', ['reportPlannedSubmissionDate', 'reportActualSubmissionDate']);
+  for (const reportName of reports) {
+    const report = data[reportName];
+    const dateFields = ['reportApprovalDate', ...(reportName === 'technicalReport' ? ['plannedCompletionDate', 'actualCompletionDate'] : [])];
+    checkObjectFields(report, reportName, ['cases', 'daysToExclude', ...dateFields]);
+    checkReportCases(report.cases, `${reportName}.cases`);
+    checkDateFields(report, reportName, dateFields);
+    checkDaysToExclude(report.daysToExclude, `${reportName}.daysToExclude`);
+  }
+  checkDateFields(data, 'Запрос', ['calculationDate']);
+}

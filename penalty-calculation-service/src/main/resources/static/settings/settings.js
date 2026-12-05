@@ -1,3 +1,5 @@
+import { dateError, formatAmount, formatDate, MAX_SUPPORTED_YEAR, MIN_SUPPORTED_YEAR } from '../form-validation.js';
+
 const CatalogSource = Object.freeze({ BUILTIN: 'BUILTIN', CUSTOM: 'CUSTOM' });
 const columns = {
   from: 'С',
