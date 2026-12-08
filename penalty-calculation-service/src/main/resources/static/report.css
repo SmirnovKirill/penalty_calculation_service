@@ -29,7 +29,7 @@ h1 { margin: 0 0 24px; text-align: center; font-size: 21px; }
 .contract-number, .report-submission-dates label, .completion-dates label, .calculation-inputs label { display: grid; gap: 6px; width: 260px; }
 .contract-number { margin-bottom: 20px; }
 .contract-input { display: flex; align-items: center; gap: 4px; }
-.contract-input input { flex: 1; }
+.contract-input input { flex: none; width: calc(2ch + 14px); }
 .report-submission-dates, .calculation-inputs { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 20px; padding: 12px; border: 1px solid var(--border); }
 .days-to-exclude { margin: 28px 0 20px; padding: 12px; border: 1px solid var(--border); }
 .days-to-exclude p { margin: 0 0 12px; }
@@ -90,6 +90,8 @@ output { overflow-wrap: anywhere; }
 .calculation-result .penalty-stage { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
 .calculation-result .penalty-total { font-size: 18px; font-weight: bold; }
 .calculation-result .section-penalty { font-size: 18px; font-weight: bold; }
+.fraction { display: inline-grid; text-align: center; vertical-align: middle; }
+.fraction > :first-child { border-bottom: 1px solid currentColor; padding-inline: .2em; }
 .calculation-result .overdue-days { line-height: 1.6; overflow-wrap: anywhere; }
 .calculation-result .overdue-days p { margin: 6px 0; }
 .calculation-result .calculation-summary { padding: 16px 20px; border: 1px solid #c7d3db; border-left: 4px solid var(--mode-accent); border-radius: 6px; background: var(--mode-summary); }

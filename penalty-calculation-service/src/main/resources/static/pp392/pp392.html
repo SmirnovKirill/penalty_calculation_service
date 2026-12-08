@@ -24,7 +24,7 @@
 
     <!-- Параметры этапа -->
     <label class="contract-number">Номер договора
-      <span class="contract-input"><span>Г-00</span><input id="pp392-contract-number" name="contractNumber" inputmode="numeric" pattern="(0[1-9]|[1-7][0-9]|80)" maxlength="2" placeholder="01–80" required></span>
+      <span class="contract-input"><span>Г-00</span><input id="pp392-contract-number" name="contractNumber" inputmode="numeric" pattern="(0[1-9]|[1-7][0-9]|80)" maxlength="2" placeholder="XX" required></span>
     </label>
     <fieldset class="calculation-inputs">
       <legend>Данные для расчёта неустойки</legend>
@@ -236,7 +236,7 @@
         <p data-result-exclusion-details hidden><strong>Исключены вручную (<span data-result-field="totalDaysToExclude.length"></span>): </strong><span data-result-field="totalDaysToExclude"></span></p>
         <p><strong>Дни просрочки (<span data-result-field="totalDaysForCalculation.length"></span>): </strong><span data-result-field="totalDaysForCalculation"></span></p>
       </div>
-      <p class="section-penalty">Неустойка за несвоевременное предоставление отчетности: <span data-reporting-delay-formula><span data-result-field="stageAmount"></span> × <span data-result-field="keyRatePercent"></span> / 100 × <span data-result-field="totalDaysForCalculation.length"></span> / 300 = <span data-result-field="penalty"></span></span></p>
+      <p class="section-penalty">Неустойка за несвоевременное предоставление отчетности: <span data-reporting-delay-formula><span data-result-field="stageAmount"></span> × <span class="fraction"><span data-result-field="keyRatePercent"></span><span>100</span></span> × <span class="fraction"><span>1</span><span>300</span></span> × <span data-result-field="totalDaysForCalculation.length"></span> = <span data-result-field="penalty"></span></span></p>
     </section>
 
     <!-- Завершение работ -->
@@ -245,7 +245,7 @@
       <div class="overdue-days" data-calculation-days>
         <p><strong>Дни просрочки (<span data-result-field="overdueDays.length"></span>): </strong><span data-result-field="overdueDays"></span></p>
       </div>
-      <p class="section-penalty">Неустойка за недостижение результатов этапа реализации проекта: <span data-stage-completion-formula><span data-result-field="stageAmount"></span> × <span data-result-field="keyRatePercent"></span> / 100 × <span data-result-field="overdueDays.length"></span> / 300 = <span data-result-field="penalty"></span></span></p>
+      <p class="section-penalty">Неустойка за недостижение результатов этапа реализации проекта: <span data-stage-completion-formula><span data-result-field="stageAmount"></span> × <span class="fraction"><span data-result-field="keyRatePercent"></span><span>100</span></span> × <span class="fraction"><span>1</span><span>300</span></span> × <span data-result-field="overdueDays.length"></span> = <span data-result-field="penalty"></span></span></p>
     </section>
 
     <!-- Итог -->
@@ -253,7 +253,7 @@
       <h3 id="pp392-calculation-summary-heading">3. Итог</h3>
       <div class="calculation-summary">
         <p class="total-days">Всего дней просрочки: <span data-result-field="totalDaysForCalculation.length"></span>.</p>
-        <p>Формула каждого раздела: сумма дебиторской задолженности × ключевая ставка ЦБ / 100 × дни просрочки раздела / 300. Неустойка каждого раздела округляется до копейки по математическим правилам, затем суммы складываются.</p>
+        <p>Формула каждого раздела: сумма дебиторской задолженности × <span class="fraction"><span>ключевая ставка ЦБ</span><span>100</span></span> × <span class="fraction"><span>1</span><span>300</span></span> × дни просрочки раздела. Неустойка каждого раздела округляется до копейки по математическим правилам, затем суммы складываются.</p>
         <p class="penalty-total">Итоговая неустойка: <span data-result-field="reportingDelayPenalty.penalty"></span> + <span data-result-field="stageCompletionPenalty.penalty"></span> = <span data-result-field="totalPenalty"></span></p>
       </div>
     </section>
