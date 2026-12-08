@@ -106,8 +106,10 @@ class Pp392PenaltyCalculationService(
     )
   }
 
-  private fun calculatePenalty(stageAmount: BigDecimal, keyRatePercent: BigDecimal, daysCount: Int): BigDecimal =
-    stageAmount.multiply(keyRatePercent).multiply(BigDecimal.valueOf(daysCount.toLong())).divide(PENALTY_DIVISOR, MONEY_SCALE, HALF_UP)
+  private fun calculatePenalty(stageAmount: BigDecimal, keyRatePercent: BigDecimal, daysCount: Int): BigDecimal {
+    val keyRateFraction = keyRatePercent.movePointLeft(2)
+    return stageAmount.multiply(keyRateFraction).multiply(BigDecimal.valueOf(daysCount.toLong())).divide(PENALTY_DIVISOR, MONEY_SCALE, HALF_UP)
+  }
 
   fun calculateStageCompletionPenalty(request: Pp392CalculatePenaltyRequestDto): Pp392StageCompletionPenalty {
     val technicalReport = request.technicalReport

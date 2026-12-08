@@ -31,7 +31,7 @@ class MerDecisionReportController(
     val penaltyCalculationResult = penaltyCalculationService.calculate(request)
     val xlsxBytes =
       excelPenaltyCalculationService.generate(MerDecisionExcelPenaltyCalculationResult(penaltyCalculationResult))
-    val fileName = "mer-decision_${request.contractNumber}_№${request.stageNumber}_${request.calculationDate.format(DATE_FORMATTER)}.xlsx"
+    val fileName = "${request.contractNumber}_№${request.stageNumber}_${request.calculationDate.format(DATE_FORMATTER)}.xlsx"
     return ResponseEntity.ok()
       .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
       .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(fileName, UTF_8).build().toString())

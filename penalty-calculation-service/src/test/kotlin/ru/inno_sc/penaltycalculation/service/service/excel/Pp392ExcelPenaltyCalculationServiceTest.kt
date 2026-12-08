@@ -26,7 +26,7 @@ class Pp392ExcelPenaltyCalculationServiceTest : AbstractTest() {
 
   @Test
   fun `exports expected rows for real case Г-0042`() {
-    val request = requireNotNull(javaClass.getResourceAsStream("/test_cases/Г-0042_№1_10.03.2025.json")).use {
+    val request = requireNotNull(javaClass.getResourceAsStream("/test_cases/pp392/Г-0042_№1_10.03.2025.json")).use {
       mapper.readValue(it, Pp392CalculatePenaltyRequestDto::class.java)
     }
     val result = calculationService.calculate(request)

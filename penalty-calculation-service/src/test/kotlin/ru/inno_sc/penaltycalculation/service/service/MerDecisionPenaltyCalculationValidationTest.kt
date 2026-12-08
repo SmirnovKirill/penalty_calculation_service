@@ -25,37 +25,74 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
   @Autowired
   private lateinit var service: MerDecisionPenaltyCalculationService
 
+  @Autowired
+  private lateinit var validator: MerDecisionPenaltyCalculationValidator
+
+  @ParameterizedTest
+  @CsvSource(
+    "70-2025-000000, true",
+    "70-2030-000001, true",
+    "70-2050-999999, true",
+    "70-2051-000001, false",
+    "70-2099-999999, false",
+    "70-2024-000001, false",
+    "70-2100-000001, false",
+    "70-2025-00001, false",
+    "70-2025-0000010, false",
+    "70-2025-00000X, false",
+    "71-2025-000001, false",
+    "Г-0001, false",
+  )
+  fun `checks contract number format`(number: String, allowed: Boolean) {
+    val request = validRequest(contractNumber = number)
+
+    if (allowed) {
+      assertDoesNotThrow { validator.validate(request, date("28.10.2026")) }
+    } else {
+      val error = assertThrows(IllegalArgumentException::class.java) { validator.validate(request, date("28.10.2026")) }
+      assertEquals("Укажите номер договора в формате 70-20XX-XXXXXX, где год от 2025 до 2050.", error.message)
+    }
+  }
+
+  @Test
+  fun `rejects a negative receivable amount`() {
+    val request = validRequest(stageAmount = BigDecimal("-0.01"))
+
+    val error = assertThrows(IllegalArgumentException::class.java) { validator.validate(request, date("28.10.2026")) }
+
+    assertEquals("Сумма дебиторской задолженности не может быть отрицательной.", error.message)
+  }
+
   // Границы дат
 
   @ParameterizedTest(name = "{0}: разрешена = {1}")
-  @CsvSource("31.12.2021, false", "01.01.2022, true", "31.12.2050, true", "01.01.2051, false")
+  @CsvSource("31.12.2021, false", "01.01.2022, false", "31.01.2022, true", "31.12.2050, true", "01.01.2051, false")
   fun `checks supported calculation date boundaries`(value: String, allowed: Boolean) {
-    val validator = MerDecisionPenaltyCalculationValidator()
     val today = date("02.01.2051")
-    val candidate = date(value) // Границы даты расчёта; остальные даты равны 01.01.2022.
+    val candidate = date(value) // Границы даты расчёта; фактическая подача 01.01.2022, согласование 31.01.2022.
     val case =
       ReportCaseDto(returnedForRevisionDate = date("01.01.2022"), actualSubmissionDate = date("01.01.2022"))
     val request = MerDecisionCalculatePenaltyRequestDto(
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = candidate,
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("01.01.2022"),
       reportActualSubmissionDate = date("01.01.2022"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         plannedCompletionDate = date("01.01.2022"),
         actualCompletionDate = date("01.01.2022"),
         daysToExclude = DaysToExcludeDto(),
@@ -66,15 +103,18 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       assertDoesNotThrow { validator.validate(request, today) }
     } else {
       val error = assertThrows(IllegalArgumentException::class.java) { validator.validate(request, today) }
-      val boundary = if (candidate.year < 2022) "раньше 01.01.2022" else "позже 31.12.2050"
-      assertEquals("Дата расчёта: дата не может быть $boundary.", error.message)
+      val expectedMessage = when (value) {
+        "31.12.2021" -> "Дата расчёта: дата не может быть раньше 01.01.2022."
+        "01.01.2022" -> "Грант: дата согласования отчёта: дата не может быть в будущем."
+        else -> "Дата расчёта: дата не может быть позже 31.12.2050."
+      }
+      assertEquals(expectedMessage, error.message)
     }
   }
 
   @ParameterizedTest(name = "{0}: разрешена = {1}")
   @CsvSource("31.12.2021, false", "01.01.2022, true", "31.12.2050, true", "01.01.2051, false")
   fun `checks supported planned submission date boundaries`(value: String, allowed: Boolean) {
-    val validator = MerDecisionPenaltyCalculationValidator()
     val today = date("02.01.2051")
     val candidate = date(value)
     val case =
@@ -83,23 +123,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("31.12.2050"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = candidate, // Проверяем обе границы: 2022–2050.
       reportActualSubmissionDate = date("10.11.2025"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         plannedCompletionDate = date("10.11.2025"),
         actualCompletionDate = date("10.11.2025"),
         daysToExclude = DaysToExcludeDto(),
@@ -116,39 +156,11 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
   }
 
   @ParameterizedTest(name = "{0}: разрешена = {1}")
-  @CsvSource("31.12.2021, false", "01.01.2022, true", "31.12.2050, true", "01.01.2051, false")
+  @CsvSource("31.12.2021, false", "01.01.2022, true", "10.11.2025, true", "01.01.2051, false")
   fun `checks supported actual submission date boundaries`(value: String, allowed: Boolean) {
-    val validator = MerDecisionPenaltyCalculationValidator()
-    val today = date("02.01.2051")
-    val candidate = date(value) // Границы фактической подачи; доработки и согласование — 31.12.2050.
-    val case =
-      ReportCaseDto(returnedForRevisionDate = date("31.12.2050"), actualSubmissionDate = date("31.12.2050"))
-    val request = MerDecisionCalculatePenaltyRequestDto(
-      formatVersion = 1,
-      stageNumber = 1,
-      calculationDate = date("31.12.2050"),
-      contractNumber = "Г-0001",
-      stageAmount = BigDecimal("100000"),
-      reportPlannedSubmissionDate = date("01.01.2022"),
-      reportActualSubmissionDate = candidate,
-      grantReport = MerDecisionGrantReportDto(
-        cases = listOf(case),
-        reportApprovalDate = date("31.12.2050"),
-        daysToExclude = DaysToExcludeDto(),
-      ),
-      extraBudgetReport = MerDecisionExtraBudgetReportDto(
-        cases = listOf(case),
-        reportApprovalDate = date("31.12.2050"),
-        daysToExclude = DaysToExcludeDto(),
-      ),
-      technicalReport = MerDecisionTechnicalReportDto(
-        cases = listOf(case),
-        reportApprovalDate = date("31.12.2050"),
-        plannedCompletionDate = date("01.01.2022"),
-        actualCompletionDate = date("01.01.2022"),
-        daysToExclude = DaysToExcludeDto(),
-      ),
-    )
+    val candidate = date(value)
+    val request = validRequest(reportActualSubmissionDate = candidate)
+    val today = date("28.10.2026")
 
     if (allowed) {
       assertDoesNotThrow { validator.validate(request, today) }
@@ -175,7 +187,6 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
     "01.01.2051, false, technicalReport, Тех",
   )
   fun `checks supported revision return date boundaries`(value: String, allowed: Boolean, report: String, reportName: String) {
-    val validator = MerDecisionPenaltyCalculationValidator()
     val today = date("02.01.2051")
     val candidate = date(value) // Границы возврата на доработку; подача и согласование — 31.12.2050.
     val case =
@@ -188,7 +199,7 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("31.12.2050"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("01.01.2022"),
       reportActualSubmissionDate = date("01.01.2022"),
@@ -236,7 +247,6 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
     "01.01.2051, false, technicalReport, Тех",
   )
   fun `checks supported revision submission date boundaries`(value: String, allowed: Boolean, report: String, reportName: String) {
-    val validator = MerDecisionPenaltyCalculationValidator()
     val today = date("02.01.2051")
     val candidate = date(value) // Границы подачи доработки; возврат — 01.01.2022, согласование — 31.12.2050.
     val case =
@@ -249,7 +259,7 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("31.12.2050"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("01.01.2022"),
       reportActualSubmissionDate = date("01.01.2022"),
@@ -284,20 +294,22 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
   @ParameterizedTest(name = "{2}, {0}: разрешена = {1}")
   @CsvSource(
     "31.12.2021, false, grantReport, Грант",
-    "01.01.2022, true, grantReport, Грант",
+    "01.01.2022, false, grantReport, Грант",
+    "21.01.2022, true, grantReport, Грант",
     "31.12.2050, true, grantReport, Грант",
     "01.01.2051, false, grantReport, Грант",
     "31.12.2021, false, extraBudgetReport, Внебюджет",
-    "01.01.2022, true, extraBudgetReport, Внебюджет",
+    "01.01.2022, false, extraBudgetReport, Внебюджет",
+    "21.01.2022, true, extraBudgetReport, Внебюджет",
     "31.12.2050, true, extraBudgetReport, Внебюджет",
     "01.01.2051, false, extraBudgetReport, Внебюджет",
     "31.12.2021, false, technicalReport, Тех",
-    "01.01.2022, true, technicalReport, Тех",
+    "01.01.2022, false, technicalReport, Тех",
+    "21.01.2022, true, technicalReport, Тех",
     "31.12.2050, true, technicalReport, Тех",
     "01.01.2051, false, technicalReport, Тех",
   )
   fun `checks supported approval date boundaries`(value: String, allowed: Boolean, report: String, reportName: String) {
-    val validator = MerDecisionPenaltyCalculationValidator()
     val today = date("02.01.2051")
     val candidate = date(value) // Границы согласования выбранного раздела; доработка завершена 01.01.2022.
     val case =
@@ -306,23 +318,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("31.12.2050"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("01.01.2022"),
       reportActualSubmissionDate = date("01.01.2022"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = if (report == "grantReport") candidate else date("01.01.2022"),
+        reportApprovalDate = if (report == "grantReport") candidate else date("31.01.2022"),
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = if (report == "extraBudgetReport") candidate else date("01.01.2022"),
+        reportApprovalDate = if (report == "extraBudgetReport") candidate else date("31.01.2022"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = if (report == "technicalReport") candidate else date("01.01.2022"),
+        reportApprovalDate = if (report == "technicalReport") candidate else date("31.01.2022"),
         plannedCompletionDate = date("01.01.2022"),
         actualCompletionDate = date("01.01.2022"),
         daysToExclude = DaysToExcludeDto(),
@@ -333,15 +345,19 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       assertDoesNotThrow { validator.validate(request, today) }
     } else {
       val error = assertThrows(IllegalArgumentException::class.java) { validator.validate(request, today) }
-      val boundary = if (candidate.year < 2022) "раньше 01.01.2022" else "позже 31.12.2050"
-      assertEquals("$reportName: дата согласования отчёта: дата не может быть $boundary.", error.message)
+      val expectedMessage = when (value) {
+        "31.12.2021" -> "$reportName: дата согласования отчёта: дата не может быть раньше 01.01.2022."
+        "01.01.2022" ->
+          "$reportName: дата согласования отчёта должна быть не раньше чем через 10 рабочих дней после фактической подачи отчётности."
+        else -> "$reportName: дата согласования отчёта: дата не может быть позже 31.12.2050."
+      }
+      assertEquals(expectedMessage, error.message)
     }
   }
 
   @ParameterizedTest(name = "{0}: разрешена = {1}")
   @CsvSource("31.12.2021, false", "01.01.2022, true", "31.12.2050, true", "01.01.2051, false")
   fun `checks supported planned completion date boundaries`(value: String, allowed: Boolean) {
-    val validator = MerDecisionPenaltyCalculationValidator()
     val today = date("02.01.2051")
     val candidate = date(value) // Границы планового завершения; фактическое завершение может быть раньше.
     val case =
@@ -350,23 +366,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("31.12.2050"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("01.01.2022"),
       reportActualSubmissionDate = date("01.01.2022"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         plannedCompletionDate = candidate,
         actualCompletionDate = date("01.01.2022"),
         daysToExclude = DaysToExcludeDto(),
@@ -385,7 +401,6 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
   @ParameterizedTest(name = "{0}: разрешена = {1}")
   @CsvSource("31.12.2021, false", "01.01.2022, true", "31.12.2050, true", "01.01.2051, false")
   fun `checks supported actual completion date boundaries`(value: String, allowed: Boolean) {
-    val validator = MerDecisionPenaltyCalculationValidator()
     val today = date("02.01.2051")
     val candidate = date(value) // Границы фактического завершения работ.
     val case =
@@ -394,23 +409,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("31.12.2050"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("01.01.2022"),
       reportActualSubmissionDate = date("01.01.2022"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         plannedCompletionDate = date("01.01.2022"),
         actualCompletionDate = candidate,
         daysToExclude = DaysToExcludeDto(),
@@ -442,7 +457,6 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
     "01.01.2051, false, technicalReport, Тех",
   )
   fun `checks supported excluded day boundaries`(value: String, allowed: Boolean, report: String, reportName: String) {
-    val validator = MerDecisionPenaltyCalculationValidator()
     val today = date("02.01.2051")
     val candidate = date(value) // Границы исключаемой даты выбранного раздела.
     val case =
@@ -452,23 +466,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("31.12.2050"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("01.01.2022"),
       reportActualSubmissionDate = date("01.01.2022"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         daysToExclude = if (report == "grantReport") daysToExclude else DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         daysToExclude = if (report == "extraBudgetReport") daysToExclude else DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         plannedCompletionDate = date("01.01.2022"),
         actualCompletionDate = date("01.01.2022"),
         daysToExclude = if (report == "technicalReport") daysToExclude else DaysToExcludeDto(),
@@ -500,7 +514,6 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
     "01.01.2051, false, technicalReport, Тех",
   )
   fun `checks supported exclusion range start boundaries`(value: String, allowed: Boolean, report: String, reportName: String) {
-    val validator = MerDecisionPenaltyCalculationValidator()
     val today = date("02.01.2051")
     val candidate = date(value) // Границы начала исключаемого периода; конец — 31.12.2050.
     val case =
@@ -512,23 +525,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("31.12.2050"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("01.01.2022"),
       reportActualSubmissionDate = date("01.01.2022"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         daysToExclude = if (report == "grantReport") daysToExclude else DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         daysToExclude = if (report == "extraBudgetReport") daysToExclude else DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         plannedCompletionDate = date("01.01.2022"),
         actualCompletionDate = date("01.01.2022"),
         daysToExclude = if (report == "technicalReport") daysToExclude else DaysToExcludeDto(),
@@ -560,7 +573,6 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
     "01.01.2051, false, technicalReport, Тех",
   )
   fun `checks supported exclusion range end boundaries`(value: String, allowed: Boolean, report: String, reportName: String) {
-    val validator = MerDecisionPenaltyCalculationValidator()
     val today = date("02.01.2051")
     val candidate = date(value) // Границы конца периода; начало — 01.01.2022.
     val case =
@@ -572,23 +584,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("31.12.2050"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("01.01.2022"),
       reportActualSubmissionDate = date("01.01.2022"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         daysToExclude = if (report == "grantReport") daysToExclude else DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         daysToExclude = if (report == "extraBudgetReport") daysToExclude else DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("01.01.2022"),
+        reportApprovalDate = date("31.01.2022"),
         plannedCompletionDate = date("01.01.2022"),
         actualCompletionDate = date("01.01.2022"),
         daysToExclude = if (report == "technicalReport") daysToExclude else DaysToExcludeDto(),
@@ -607,7 +619,6 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
   @ParameterizedTest(name = "{0}: разрешена = {1}")
   @CsvSource("27.10.2026, true", "28.10.2026, true", "29.10.2026, false")
   fun `allows calculation dates before and on today but not after it`(value: String, allowed: Boolean) {
-    val validator = MerDecisionPenaltyCalculationValidator()
     val today = date("28.10.2026")
     val case =
       ReportCaseDto(returnedForRevisionDate = date("10.11.2025"), actualSubmissionDate = date("10.11.2025"))
@@ -615,23 +626,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date(value), // Вчера и сегодня допустимы, завтра — нет.
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("10.11.2025"),
       reportActualSubmissionDate = date("10.11.2025"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         plannedCompletionDate = date("10.11.2025"),
         actualCompletionDate = date("10.11.2025"),
         daysToExclude = DaysToExcludeDto(),
@@ -646,45 +657,26 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
     }
   }
 
-  @ParameterizedTest(name = "{0}: разрешена = {1}")
-  @CsvSource("09.11.2025, true", "10.11.2025, true", "11.11.2025, false")
-  fun `allows report submission before and on the calculation date but not after it`(value: String, allowed: Boolean) {
-    val validator = MerDecisionPenaltyCalculationValidator()
-    val today = date("28.10.2026")
-    val case =
-      ReportCaseDto(returnedForRevisionDate = date("10.11.2025"), actualSubmissionDate = date("10.11.2025"))
-    val request = MerDecisionCalculatePenaltyRequestDto(
-      formatVersion = 1,
-      stageNumber = 1,
+  @ParameterizedTest
+  @CsvSource("23.10.2025, true", "09.11.2025, false", "10.11.2025, false", "11.11.2025, false")
+  fun `checks actual submission against the calculation date and the minimum approval interval`(value: String, allowed: Boolean) {
+    val request = validRequest(
+      approvalDate = date("10.11.2025"),
       calculationDate = date("10.11.2025"),
-      contractNumber = "Г-0001",
-      stageAmount = BigDecimal("100000"),
-      reportPlannedSubmissionDate = date("10.11.2025"),
-      reportActualSubmissionDate = date(value), // Не позже даты расчёта 10.11.2025.
-      grantReport = MerDecisionGrantReportDto(
-        cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
-        daysToExclude = DaysToExcludeDto(),
-      ),
-      extraBudgetReport = MerDecisionExtraBudgetReportDto(
-        cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
-        daysToExclude = DaysToExcludeDto(),
-      ),
-      technicalReport = MerDecisionTechnicalReportDto(
-        cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
-        plannedCompletionDate = date("10.11.2025"),
-        actualCompletionDate = date("10.11.2025"),
-        daysToExclude = DaysToExcludeDto(),
-      ),
+      reportActualSubmissionDate = date(value),
     )
+    val today = date("28.10.2026")
 
     if (allowed) {
       assertDoesNotThrow { validator.validate(request, today) }
     } else {
       val error = assertThrows(IllegalArgumentException::class.java) { validator.validate(request, today) }
-      assertEquals("Фактическая дата подачи отчётности: дата не может быть в будущем.", error.message)
+      val expectedMessage = if (value == "11.11.2025") {
+        "Фактическая дата подачи отчётности: дата не может быть в будущем."
+      } else {
+        "Грант: дата согласования отчёта должна быть не раньше чем через 10 рабочих дней после фактической подачи отчётности."
+      }
+      assertEquals(expectedMessage, error.message)
     }
   }
 
@@ -695,24 +687,24 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
     val request = MerDecisionCalculatePenaltyRequestDto(
       formatVersion = 1,
       stageNumber = 1,
-      calculationDate = date("10.11.2025"),
-      contractNumber = "Г-0001",
+      calculationDate = date("24.11.2025"),
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("10.11.2025"),
       reportActualSubmissionDate = date("10.11.2025"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("11.11.2025"), // После даты расчёта 10.11.2025.
+        reportApprovalDate = date("25.11.2025"), // После даты расчёта 24.11.2025.
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         plannedCompletionDate = date("10.11.2025"),
         actualCompletionDate = date("10.11.2025"),
         daysToExclude = DaysToExcludeDto(),
@@ -734,23 +726,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("28.10.2026"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("11.11.2025"),
       reportActualSubmissionDate = date("10.11.2025"), // Раньше плановой подачи 11.11.2025 — допустимо.
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         plannedCompletionDate = date("10.11.2025"),
         actualCompletionDate = date("10.11.2025"),
         daysToExclude = DaysToExcludeDto(),
@@ -762,38 +754,33 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
     assertEquals(emptyList<LocalDate>(), result.reportingDelayPenalty.initialSubmissionDaysForCalculation)
   }
 
-  @Test
-  fun `allows report submission revision and approval on the same day`() {
-    val case =
-      ReportCaseDto(returnedForRevisionDate = date("10.11.2025"), actualSubmissionDate = date("10.11.2025"))
-    val request = MerDecisionCalculatePenaltyRequestDto(
-      formatVersion = 1,
-      stageNumber = 1,
-      calculationDate = date("28.10.2026"),
-      contractNumber = "Г-0001",
-      stageAmount = BigDecimal("100000"),
-      reportPlannedSubmissionDate = date("10.11.2025"),
-      reportActualSubmissionDate = date("10.11.2025"), // Подача, доработка и согласование в один день.
-      grantReport = MerDecisionGrantReportDto(
-        cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
-        daysToExclude = DaysToExcludeDto(),
-      ),
-      extraBudgetReport = MerDecisionExtraBudgetReportDto(
-        cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
-        daysToExclude = DaysToExcludeDto(),
-      ),
-      technicalReport = MerDecisionTechnicalReportDto(
-        cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
-        plannedCompletionDate = date("10.11.2025"),
-        actualCompletionDate = date("10.11.2025"),
-        daysToExclude = DaysToExcludeDto(),
-      ),
+  @ParameterizedTest
+  @CsvSource(
+    "Грант, 10.11.2025, false",
+    "Грант, 22.11.2025, false",
+    "Грант, 24.11.2025, true",
+    "Внебюджет, 22.11.2025, false",
+    "Внебюджет, 24.11.2025, true",
+    "Тех, 22.11.2025, false",
+    "Тех, 24.11.2025, true",
+  )
+  fun `requires at least ten working days from initial submission to approval`(report: String, approvalDate: String, allowed: Boolean) {
+    val approval = date(approvalDate)
+    val request = validRequest(
+      grantReportApprovalDate = if (report == "Грант") approval else date("24.11.2025"),
+      extraBudgetReportApprovalDate = if (report == "Внебюджет") approval else date("24.11.2025"),
+      technicalReportApprovalDate = if (report == "Тех") approval else date("24.11.2025"),
     )
 
-    assertDoesNotThrow { service.calculate(request) }
+    if (allowed) {
+      assertDoesNotThrow { validator.validate(request, date("28.10.2026")) }
+    } else {
+      val error = assertThrows(IllegalArgumentException::class.java) { validator.validate(request, date("28.10.2026")) }
+      assertEquals(
+        "$report: дата согласования отчёта должна быть не раньше чем через 10 рабочих дней после фактической подачи отчётности.",
+        error.message,
+      )
+    }
   }
 
   @Test
@@ -804,18 +791,18 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("28.10.2026"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("10.11.2025"),
       reportActualSubmissionDate = date("10.11.2025"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
@@ -850,18 +837,18 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("28.10.2026"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("10.11.2025"),
       reportActualSubmissionDate = date("10.11.2025"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
@@ -872,10 +859,10 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
           ),
           ReportCaseDto(
             returnedForRevisionDate = date("12.11.2025"),
-            actualSubmissionDate = date("14.11.2025"),
+            actualSubmissionDate = date("26.11.2025"),
           ),
         ),
-        reportApprovalDate = date("13.11.2025"), // Раньше последней подачи 14.11.2025.
+        reportApprovalDate = date("25.11.2025"), // Раньше последней подачи 26.11.2025.
         plannedCompletionDate = date("10.11.2025"),
         actualCompletionDate = date("10.11.2025"),
         daysToExclude = DaysToExcludeDto(),
@@ -895,18 +882,18 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("28.10.2026"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("10.11.2025"),
       reportActualSubmissionDate = date("10.11.2025"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
@@ -937,18 +924,18 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("28.10.2026"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("10.11.2025"),
       reportActualSubmissionDate = date("10.11.2025"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
@@ -964,7 +951,7 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
             remarksCorrected = true, // Исправленная повторная подача в тот же день.
           ),
         ),
-        reportApprovalDate = date("12.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         plannedCompletionDate = date("10.11.2025"),
         actualCompletionDate = date("10.11.2025"),
         daysToExclude = DaysToExcludeDto(),
@@ -984,23 +971,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("28.10.2026"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("10.11.2025"),
       reportActualSubmissionDate = date("10.11.2025"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         plannedCompletionDate = date("11.11.2025"),
         actualCompletionDate = date("10.11.2025"), // Раньше планового завершения 11.11.2025 — допустимо.
         daysToExclude = DaysToExcludeDto(),
@@ -1014,39 +1001,11 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
 
   @Test
   fun `work completion is independent of approval before or after it`() {
-    val case =
-      ReportCaseDto(returnedForRevisionDate = date("10.11.2025"), actualSubmissionDate = date("10.11.2025"))
-    val request = MerDecisionCalculatePenaltyRequestDto(
-      formatVersion = 1,
-      stageNumber = 1,
-      calculationDate = date("28.10.2026"),
-      contractNumber = "Г-0001",
-      stageAmount = BigDecimal("100000"),
-      reportPlannedSubmissionDate = date("10.11.2025"),
-      reportActualSubmissionDate = date("10.11.2025"),
-      grantReport = MerDecisionGrantReportDto(
-        cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
-        daysToExclude = DaysToExcludeDto(),
-      ),
-      extraBudgetReport = MerDecisionExtraBudgetReportDto(
-        cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
-        daysToExclude = DaysToExcludeDto(),
-      ),
-      technicalReport = MerDecisionTechnicalReportDto(
-        cases = listOf(case),
-        reportApprovalDate = date("11.11.2025"), // До завершения работ 12.11.2025.
-        plannedCompletionDate = date("10.11.2025"),
-        actualCompletionDate = date("12.11.2025"),
-        daysToExclude = DaysToExcludeDto(),
-      ),
+    val approvedBeforeCompletion = service.calculate(
+      validRequest(technicalReportApprovalDate = date("25.11.2025"), actualCompletionDate = date("26.11.2025")),
     )
-
-    val approvedBeforeCompletion = service.calculate(request)
     val approvedAfterCompletion = service.calculate(
-      // После завершения работ 12.11.2025.
-      request.copy(technicalReport = request.technicalReport.copy(reportApprovalDate = date("13.11.2025"))),
+      validRequest(technicalReportApprovalDate = date("27.11.2025"), actualCompletionDate = date("26.11.2025")),
     )
 
     assertEquals(approvedBeforeCompletion.stageCompletionPenalty, approvedAfterCompletion.stageCompletionPenalty)
@@ -1064,23 +1023,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("28.10.2026"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("11.11.2025"),
       reportActualSubmissionDate = date("10.11.2025"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = if (report == "grantReport") daysToExclude else DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = if (report == "extraBudgetReport") daysToExclude else DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         plannedCompletionDate = date("10.11.2025"),
         actualCompletionDate = date("10.11.2025"),
         daysToExclude = if (report == "technicalReport") daysToExclude else DaysToExcludeDto(),
@@ -1109,23 +1068,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("28.10.2026"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("12.11.2025"),
       reportActualSubmissionDate = date("10.11.2025"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = if (report == "grantReport") partlyExcludedDays else DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = if (report == "extraBudgetReport") partlyExcludedDays else DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         plannedCompletionDate = date("10.11.2025"),
         actualCompletionDate = date("10.11.2025"),
         daysToExclude = if (report == "technicalReport") partlyExcludedDays else DaysToExcludeDto(),
@@ -1135,23 +1094,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("28.10.2026"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("12.11.2025"),
       reportActualSubmissionDate = date("10.11.2025"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = if (report == "grantReport") whollyExcludedDays else DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = if (report == "extraBudgetReport") whollyExcludedDays else DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         plannedCompletionDate = date("10.11.2025"),
         actualCompletionDate = date("10.11.2025"),
         daysToExclude = if (report == "technicalReport") whollyExcludedDays else DaysToExcludeDto(),
@@ -1190,23 +1149,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("28.10.2026"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("12.11.2025"),
       reportActualSubmissionDate = date("10.11.2025"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = if (report == "grantReport") daysToExclude else DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = if (report == "extraBudgetReport") daysToExclude else DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         plannedCompletionDate = date("10.11.2025"),
         actualCompletionDate = date("10.11.2025"),
         daysToExclude = if (report == "technicalReport") daysToExclude else DaysToExcludeDto(),
@@ -1229,23 +1188,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("28.10.2026"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("10.11.2025"),
       reportActualSubmissionDate = date("10.11.2025"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = if (report == "grantReport") daysToExclude else DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = if (report == "extraBudgetReport") daysToExclude else DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         plannedCompletionDate = date("10.11.2025"),
         actualCompletionDate = date("10.11.2025"),
         daysToExclude = if (report == "technicalReport") daysToExclude else DaysToExcludeDto(),
@@ -1261,15 +1220,15 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
     val case =
       ReportCaseDto(returnedForRevisionDate = date("10.11.2025"), actualSubmissionDate = date("10.11.2025"))
     val exclusions = listOf(
-      DaysToExcludeDto(days = listOf(date("11.11.2025"))) to // После даты расчёта 10.11.2025.
+      DaysToExcludeDto(days = listOf(date("25.11.2025"))) to // После даты расчёта 24.11.2025.
         "$reportName: исключаемая дата 1: дата не может быть в будущем.",
       DaysToExcludeDto(
-        // Начало после даты расчёта 10.11.2025.
-        dayRanges = listOf(DayRangeDto(startDate = date("11.11.2025"), endDate = date("12.11.2025"))),
+        // Начало после даты расчёта 24.11.2025.
+        dayRanges = listOf(DayRangeDto(startDate = date("25.11.2025"), endDate = date("26.11.2025"))),
       ) to "$reportName: исключаемый период 1: начало: дата не может быть в будущем.",
       DaysToExcludeDto(
-        // Конец после даты расчёта 10.11.2025.
-        dayRanges = listOf(DayRangeDto(startDate = date("10.11.2025"), endDate = date("11.11.2025"))),
+        // Конец после даты расчёта 24.11.2025.
+        dayRanges = listOf(DayRangeDto(startDate = date("24.11.2025"), endDate = date("25.11.2025"))),
       ) to "$reportName: исключаемый период 1: конец: дата не может быть в будущем.",
     )
 
@@ -1277,24 +1236,24 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       val request = MerDecisionCalculatePenaltyRequestDto(
         formatVersion = 1,
         stageNumber = 1,
-        calculationDate = date("10.11.2025"),
-        contractNumber = "Г-0001",
+        calculationDate = date("24.11.2025"),
+        contractNumber = "70-2025-000001",
         stageAmount = BigDecimal("100000"),
         reportPlannedSubmissionDate = date("10.11.2025"),
         reportActualSubmissionDate = date("10.11.2025"),
         grantReport = MerDecisionGrantReportDto(
           cases = listOf(case),
-          reportApprovalDate = date("10.11.2025"),
+          reportApprovalDate = date("24.11.2025"),
           daysToExclude = if (report == "grantReport") daysToExclude else DaysToExcludeDto(),
         ),
         extraBudgetReport = MerDecisionExtraBudgetReportDto(
           cases = listOf(case),
-          reportApprovalDate = date("10.11.2025"),
+          reportApprovalDate = date("24.11.2025"),
           daysToExclude = if (report == "extraBudgetReport") daysToExclude else DaysToExcludeDto(),
         ),
         technicalReport = MerDecisionTechnicalReportDto(
           cases = listOf(case),
-          reportApprovalDate = date("10.11.2025"),
+          reportApprovalDate = date("24.11.2025"),
           plannedCompletionDate = date("10.11.2025"),
           actualCompletionDate = date("10.11.2025"),
           daysToExclude = if (report == "technicalReport") daysToExclude else DaysToExcludeDto(),
@@ -1319,23 +1278,23 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("28.10.2026"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2025-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("10.11.2025"),
       reportActualSubmissionDate = date("10.11.2025"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = if (report == "grantReport") daysToExclude else DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         daysToExclude = if (report == "extraBudgetReport") daysToExclude else DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.11.2025"),
+        reportApprovalDate = date("24.11.2025"),
         plannedCompletionDate = date("10.11.2025"),
         actualCompletionDate = date("10.11.2025"),
         daysToExclude = if (report == "technicalReport") daysToExclude else DaysToExcludeDto(),
@@ -1345,5 +1304,32 @@ class MerDecisionPenaltyCalculationValidationTest : AbstractTest() {
     val error = assertThrows(IllegalArgumentException::class.java) { service.calculate(request) }
 
     assertEquals("$reportName: исключаемый период 1: начало периода не может быть позже окончания.", error.message)
+  }
+
+  private fun validRequest(
+    approvalDate: LocalDate = date("24.11.2025"),
+    calculationDate: LocalDate = date("28.10.2026"),
+    contractNumber: String = "70-2025-000001",
+    stageAmount: BigDecimal = BigDecimal("100000"),
+    reportActualSubmissionDate: LocalDate = date("10.11.2025"),
+    grantReportApprovalDate: LocalDate = approvalDate,
+    extraBudgetReportApprovalDate: LocalDate = approvalDate,
+    technicalReportApprovalDate: LocalDate = approvalDate,
+    actualCompletionDate: LocalDate = date("10.11.2025"),
+  ): MerDecisionCalculatePenaltyRequestDto {
+    val submitted = date("10.11.2025")
+    val cases = listOf(ReportCaseDto(returnedForRevisionDate = submitted, actualSubmissionDate = submitted))
+    return MerDecisionCalculatePenaltyRequestDto(
+      formatVersion = 1,
+      stageNumber = 1,
+      calculationDate = calculationDate,
+      contractNumber = contractNumber,
+      stageAmount = stageAmount,
+      reportPlannedSubmissionDate = submitted,
+      reportActualSubmissionDate = reportActualSubmissionDate,
+      grantReport = MerDecisionGrantReportDto(cases, grantReportApprovalDate, DaysToExcludeDto()),
+      extraBudgetReport = MerDecisionExtraBudgetReportDto(cases, extraBudgetReportApprovalDate, DaysToExcludeDto()),
+      technicalReport = MerDecisionTechnicalReportDto(cases, technicalReportApprovalDate, submitted, actualCompletionDate, DaysToExcludeDto()),
+    )
   }
 }

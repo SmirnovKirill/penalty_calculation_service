@@ -508,7 +508,7 @@ class Pp392PenaltyServiceRealCasesTest {
   }
 
   private fun readRequest(fileName: String): Pp392CalculatePenaltyRequestDto {
-    val json = requireNotNull(javaClass.getResourceAsStream("/test_cases/$fileName")).use {
+    val json = requireNotNull(javaClass.getResourceAsStream("/test_cases/pp392/$fileName")).use {
       mapper.readTree(it)
     } as ObjectNode
     return mapper.treeToValue(json, Pp392CalculatePenaltyRequestDto::class.java)

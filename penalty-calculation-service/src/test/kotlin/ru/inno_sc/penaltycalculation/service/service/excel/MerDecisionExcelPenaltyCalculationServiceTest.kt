@@ -25,15 +25,15 @@ class MerDecisionExcelPenaltyCalculationServiceTest : AbstractTest() {
   private lateinit var mapper: JsonMapper
 
   @Test
-  fun `exports expected rows for real case Г-0042`() {
-    val request = requireNotNull(javaClass.getResourceAsStream("/test_cases/Г-0042_№1_10.03.2025.json")).use {
+  fun `exports expected rows for real case 70-2025-000042`() {
+    val request = requireNotNull(javaClass.getResourceAsStream("/test_cases/mer_decision/70-2025-000042_№1_10.03.2025.json")).use {
       mapper.readValue(it, MerDecisionCalculatePenaltyRequestDto::class.java)
     }
     val result = calculationService.calculate(request)
 
     XSSFWorkbook(excelService.generate(MerDecisionExcelPenaltyCalculationResult(result)).inputStream()).use { workbook ->
       assertEquals(
-        listOf("Итог", "Грант", "Внебюджет", "Тех", "Бухгалтерская справка 1", "Бухгалтерская справка 2"),
+        listOf("Итог", "Грант", "Внебюджет", "Тех", "Бухгалтерская справка 1", "Бухгалтерская справка 2", "Ключевые ставки"),
         workbook.map { it.sheetName },
       )
       assertSummarySheet(workbook.getSheet("Итог"))
@@ -42,63 +42,74 @@ class MerDecisionExcelPenaltyCalculationServiceTest : AbstractTest() {
       assertTechnicalSheet(workbook.getSheet("Тех"))
       assertFirstAccountingSheet(workbook.getSheet("Бухгалтерская справка 1"))
       assertSecondAccountingSheet(workbook.getSheet("Бухгалтерская справка 2"))
+      assertKeyRatesSheet(workbook.getSheet("Ключевые ставки"))
     }
   }
 
   private fun assertSummarySheet(sheet: Sheet) {
-    assertEquals(28, sheet.lastRowNum + 1)
+    assertEquals(27, sheet.lastRowNum + 1)
 
     assertText(sheet, "A1", "Расчёт неустойки")
     assertText(sheet, "A2", "Договор")
-    assertText(sheet, "B2", "Г-0042")
+    assertText(sheet, "B2", "70-2025-000042")
     assertText(sheet, "A3", "Номер этапа")
     assertText(sheet, "B3", "1")
     assertText(sheet, "A4", "Дата расчёта")
     assertText(sheet, "B4", "10.03.2025")
     assertText(sheet, "A5", "Сумма дебиторской задолженности")
     assertText(sheet, "B5", "145\u00A0000\u00A0000,00\u00A0₽")
-    assertText(sheet, "A6", "Ключевая ставка")
-    assertText(sheet, "B6", "21%")
-    assertText(sheet, "A7", "Плановая подача отчётности")
+    assertText(sheet, "A6", "Плановая подача отчётности")
+    assertText(sheet, "B6", "27.09.2024")
+    assertText(sheet, "A7", "Фактическая подача отчётности")
     assertText(sheet, "B7", "27.09.2024")
-    assertText(sheet, "A8", "Фактическая подача отчётности")
+    assertText(sheet, "A8", "Дата планового завершения работ")
     assertText(sheet, "B8", "27.09.2024")
-    assertText(sheet, "A9", "Дата планового завершения работ")
+    assertText(sheet, "A9", "Дата фактического завершения работ")
     assertText(sheet, "B9", "27.09.2024")
-    assertText(sheet, "A10", "Дата фактического завершения работ")
-    assertText(sheet, "B10", "27.09.2024")
-    assertText(sheet, "A11", "1. Несвоевременное предоставление отчетности")
-    assertText(sheet, "A12", "Дни просрочки первичной сдачи отчётности (0)")
-    assertText(sheet, "B12", "нет")
-    assertText(sheet, "A13", "Дни просрочки доработки отчётов (13)")
+    assertText(sheet, "A10", "1. Несвоевременное предоставление отчетности")
+    assertText(sheet, "A11", "Дни просрочки первичной сдачи отчётности (0)")
+    assertText(sheet, "B11", "нет")
+    assertText(sheet, "A12", "Дни просрочки доработки отчётов (13)")
+    assertText(sheet, "B12", "09.10.2024-10.10.2024, 16.01.2025, 12.02.2025-21.02.2025")
+    assertText(sheet, "A13", "Общее количество дней просрочки (13)")
     assertText(sheet, "B13", "09.10.2024-10.10.2024, 16.01.2025, 12.02.2025-21.02.2025")
-    assertText(sheet, "A14", "Общее количество дней просрочки (13)")
-    assertText(sheet, "B14", "09.10.2024-10.10.2024, 16.01.2025, 12.02.2025-21.02.2025")
-    assertText(sheet, "A15", "Формула расчета")
-    assertText(sheet, "B15", "Сумма дебиторской задолженности × ключевая ставка ЦБ / 100 × дни просрочки / 300. Сумма округляется математически до копейки.")
-    assertText(sheet, "A16", "Расчёт неустойки за несвоевременное предоставление отчётности")
-    assertText(sheet, "B16", "145\u00A0000\u00A0000,00\u00A0₽ × 21 / 100 × 13 / 300 = 1\u00A0319\u00A0500,00\u00A0₽")
-    assertText(sheet, "A17", "Размер неустойки за несвоевременное предоставление отчётности")
-    assertText(sheet, "B17", "1\u00A0319\u00A0500,00\u00A0₽")
-    assertText(sheet, "A18", "2. Несвоевременное достижение результатов этапа реализации проекта")
-    assertText(sheet, "A19", "Дни просрочки (0)")
-    assertText(sheet, "B19", "нет")
-    assertText(sheet, "A20", "Формула расчета")
-    assertText(sheet, "B20", "Сумма дебиторской задолженности × ключевая ставка ЦБ / 100 × дни просрочки / 300. Сумма округляется математически до копейки.")
-    assertText(sheet, "A21", "Расчёт неустойки за несвоевременное достижение результатов")
-    assertText(sheet, "B21", "145\u00A0000\u00A0000,00\u00A0₽ × 21 / 100 × 0 / 300 = 0,00\u00A0₽")
-    assertText(sheet, "A22", "Размер неустойки за несвоевременное достижение результатов")
-    assertText(sheet, "B22", "0,00\u00A0₽")
-    assertBlankRow(sheet, 23)
-    assertText(sheet, "A24", "3. Итог")
-    assertText(sheet, "A25", "Всего дней просрочки")
-    assertText(sheet, "B25", "13")
-    assertText(sheet, "A26", "Формула")
-    assertText(sheet, "B26", "Сумма двух неустоек, каждая округлена математически до копейки.")
-    assertText(sheet, "A27", "Итоговый расчёт")
-    assertText(sheet, "B27", "1\u00A0319\u00A0500,00\u00A0₽ + 0,00\u00A0₽ = 1\u00A0319\u00A0500,00\u00A0₽")
-    assertText(sheet, "A28", "Итого")
-    assertText(sheet, "B28", "1\u00A0319\u00A0500,00\u00A0₽")
+    assertText(sheet, "A14", "Формула расчета")
+    assertText(
+      sheet,
+      "B14",
+      "Сумма дебиторской задолженности × Σ (дни просрочки × ключевая ставка ЦБ в день просрочки / 100) × (1 / 300). Сумма округляется математически до копейки.",
+    )
+    assertText(sheet, "A15", "Расчёт неустойки за несвоевременное предоставление отчётности")
+    assertText(
+      sheet,
+      "B15",
+      "145\u00A0000\u00A0000,00\u00A0₽ × (2 × (19 / 100) + 1 × (21 / 100) + 10 × (21 / 100)) × (1 / 300) = 1\u00A0300\u00A0166,67\u00A0₽",
+    )
+    assertText(sheet, "A16", "Размер неустойки за несвоевременное предоставление отчётности")
+    assertText(sheet, "B16", "1\u00A0300\u00A0166,67\u00A0₽")
+    assertText(sheet, "A17", "2. Несвоевременное достижение результатов этапа реализации проекта")
+    assertText(sheet, "A18", "Дни просрочки (0)")
+    assertText(sheet, "B18", "нет")
+    assertText(sheet, "A19", "Формула расчета")
+    assertText(
+      sheet,
+      "B19",
+      "Сумма дебиторской задолженности × Σ (дни просрочки × ключевая ставка ЦБ в день просрочки / 100) × (1 / 300). Сумма округляется математически до копейки.",
+    )
+    assertText(sheet, "A20", "Расчёт неустойки за несвоевременное достижение результатов")
+    assertText(sheet, "B20", "145\u00A0000\u00A0000,00\u00A0₽ × (0) × (1 / 300) = 0,00\u00A0₽")
+    assertText(sheet, "A21", "Размер неустойки за несвоевременное достижение результатов")
+    assertText(sheet, "B21", "0,00\u00A0₽")
+    assertBlankRow(sheet, 22)
+    assertText(sheet, "A23", "3. Итог")
+    assertText(sheet, "A24", "Всего дней просрочки")
+    assertText(sheet, "B24", "13")
+    assertText(sheet, "A25", "Формула")
+    assertText(sheet, "B25", "Сумма двух неустоек, каждая округлена математически до копейки.")
+    assertText(sheet, "A26", "Итоговый расчёт")
+    assertText(sheet, "B26", "1\u00A0300\u00A0166,67\u00A0₽ + 0,00\u00A0₽ = 1\u00A0300\u00A0166,67\u00A0₽")
+    assertText(sheet, "A27", "Итого")
+    assertText(sheet, "B27", "1\u00A0300\u00A0166,67\u00A0₽")
   }
 
   private fun assertGrantSheet(sheet: Sheet) {
@@ -296,7 +307,7 @@ class MerDecisionExcelPenaltyCalculationServiceTest : AbstractTest() {
 
     assertText(sheet, "A1", "Бухгалтерская справка по расчету неустойки")
     assertDate(sheet, "A2", date("10.03.2025"))
-    assertText(sheet, "A3", "Договор гранта: № Г-0042")
+    assertText(sheet, "A3", "Договор гранта: № 70-2025-000042")
     assertText(sheet, "A4", "Дата договора гранта:")
     assertText(sheet, "A5", "Получатель гранта:")
     assertText(sheet, "A6", "Этап финансирования: 1")
@@ -493,35 +504,35 @@ class MerDecisionExcelPenaltyCalculationServiceTest : AbstractTest() {
     assertText(sheet, "A65", "Пункт")
     assertText(sheet, "B65", "Количество дней просрочки")
     assertText(sheet, "C65", "Сумма дебиторской задолженности")
-    assertText(sheet, "D65", "Ключевая ставка Центрального банка РФ на 10.03.2025")
+    assertText(sheet, "D65", "Формула расчёта")
     assertText(sheet, "E65", "Сумма неустойки, руб.")
     assertText(sheet, "A66", "1.")
     assertNumber(sheet, "B66", 3.0)
     assertNumber(sheet, "C66", 145000000.0)
-    assertNumber(sheet, "D66", 0.21)
-    assertNumber(sheet, "E66", 304500.0)
+    assertText(sheet, "D66", "145\u00A0000\u00A0000,00\u00A0₽ × (2 × (19 / 100) + 1 × (21 / 100)) × (1 / 300)")
+    assertNumber(sheet, "E66", 285166.67)
     assertBlankRow(sheet, 67)
     assertText(sheet, "A68", "2.")
     assertNumber(sheet, "B68", 10.0)
     assertNumber(sheet, "C68", 145000000.0)
-    assertNumber(sheet, "D68", 0.21)
+    assertText(sheet, "D68", "145\u00A0000\u00A0000,00\u00A0₽ × (10 × (21 / 100)) × (1 / 300)")
     assertNumber(sheet, "E68", 1015000.0)
     assertBlankRow(sheet, 69)
     assertText(sheet, "A70", "3.")
     assertNumber(sheet, "B70", 0.0)
     assertNumber(sheet, "C70", 145000000.0)
-    assertNumber(sheet, "D70", 0.21)
+    assertText(sheet, "D70", "145\u00A0000\u00A0000,00\u00A0₽ × (0) × (1 / 300)")
     assertNumber(sheet, "E70", 0.0)
     assertBlankRow(sheet, 71)
     assertText(sheet, "A72", "ИТОГО:  ")
     assertNumber(sheet, "B72", 13.0)
     assertNumber(sheet, "C72", 145000000.0)
-    assertNumber(sheet, "D72", 0.21)
-    assertNumber(sheet, "E72", 1319500.0)
+    assertText(sheet, "D72", "145\u00A0000\u00A0000,00\u00A0₽ × (2 × (19 / 100) + 1 × (21 / 100) + 10 × (21 / 100)) × (1 / 300)")
+    assertNumber(sheet, "E72", 1300166.67)
     assertBlankRow(sheet, 73)
     assertText(sheet, "A74", "Итого сумма неустойки по данной бухгалтерской справке составляет")
-    assertNumber(sheet, "G74", 1319500.0)
-    assertText(sheet, "A75", "(один миллион триста девятнадцать тысяч пятьсот) рублей 00 копеек.")
+    assertNumber(sheet, "G74", 1300166.67)
+    assertText(sheet, "A75", "(один миллион триста тысяч сто шестьдесят шесть) рублей 67 копеек.")
     assertBlankRow(sheet, 76)
     assertText(sheet, "A77", "Бухгалтер")
   }
@@ -531,7 +542,7 @@ class MerDecisionExcelPenaltyCalculationServiceTest : AbstractTest() {
 
     assertText(sheet, "A1", "Бухгалтерская справка по расчету неустойки")
     assertDate(sheet, "A2", date("10.03.2025"))
-    assertText(sheet, "A3", "Договор гранта: № Г-0042")
+    assertText(sheet, "A3", "Договор гранта: № 70-2025-000042")
     assertText(sheet, "A4", "Дата договора гранта:")
     assertText(sheet, "A5", "Получатель гранта:")
     assertText(sheet, "A6", "Этап финансирования: 1")
@@ -541,7 +552,7 @@ class MerDecisionExcelPenaltyCalculationServiceTest : AbstractTest() {
     assertText(sheet, "A10", "Регламентное завершение работы")
     assertText(sheet, "C10", "Количество дней просрочки")
     assertText(sheet, "D10", "Сумма дебиторской задолженности")
-    assertText(sheet, "E10", "Ключевая ставка Центрального банка РФ, %")
+    assertText(sheet, "E10", "Формула расчёта")
     assertText(sheet, "F10", "Сумма неустойки, руб.")
     assertText(sheet, "A11", "план")
     assertText(sheet, "B11", "факт")
@@ -549,12 +560,12 @@ class MerDecisionExcelPenaltyCalculationServiceTest : AbstractTest() {
     assertDate(sheet, "B12", date("27.09.2024"))
     assertNumber(sheet, "C12", 0.0)
     assertNumber(sheet, "D12", 145000000.0)
-    assertNumber(sheet, "E12", 0.21)
+    assertText(sheet, "E12", "145\u00A0000\u00A0000,00\u00A0₽ × (0) × (1 / 300)")
     assertNumber(sheet, "F12", 0.0)
     assertText(sheet, "A13", "Итого")
     assertNumber(sheet, "C13", 0.0)
     assertNumber(sheet, "D13", 145000000.0)
-    assertNumber(sheet, "E13", 0.21)
+    assertText(sheet, "E13", "145\u00A0000\u00A0000,00\u00A0₽ × (0) × (1 / 300)")
     assertNumber(sheet, "F13", 0.0)
     assertBlankRow(sheet, 14)
     assertText(sheet, "A15", "Итого сумма неустойки по данной бухгалтерской справке составляет")
@@ -562,6 +573,17 @@ class MerDecisionExcelPenaltyCalculationServiceTest : AbstractTest() {
     assertText(sheet, "A16", "(ноль) рублей 00 копеек.")
     assertBlankRow(sheet, 17)
     assertText(sheet, "A18", "Главный бухгалтер-директор департамента")
+  }
+
+  private fun assertKeyRatesSheet(sheet: Sheet) {
+    assertEquals(3, sheet.lastRowNum + 1)
+
+    assertText(sheet, "A1", "Периоды просрочки")
+    assertText(sheet, "B1", "Ключевая ставка, %")
+    assertText(sheet, "A2", "09.10.2024-10.10.2024")
+    assertNumber(sheet, "B2", 0.19)
+    assertText(sheet, "A3", "16.01.2025, 12.02.2025-21.02.2025")
+    assertNumber(sheet, "B3", 0.21)
   }
 
   private fun assertText(sheet: Sheet, address: String, expected: String) {

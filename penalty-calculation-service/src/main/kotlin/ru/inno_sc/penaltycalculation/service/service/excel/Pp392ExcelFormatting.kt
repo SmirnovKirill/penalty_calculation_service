@@ -135,7 +135,7 @@ internal class Pp392ExcelFormatting(private val styles: ExcelStyles) : AbstractE
   }
 
   fun formatSecondAccountingSheet(sheet: Sheet) {
-    sheet.setColumnWidths(18, 18, 18, 14, 27, 12, 18, 12)
+    sheet.setColumnWidths(18, 18, 18, 23, 27, 12, 18, 12)
     merge(
       sheet,
       "A1:J1", // Название справки

@@ -71,7 +71,7 @@ abstract class AbstractExcelService {
       formatPeriod(start, end, withCount)
     }
 
-  private fun formatPeriod(start: LocalDate, end: LocalDate, withCount: Boolean): String {
+  protected fun formatPeriod(start: LocalDate, end: LocalDate, withCount: Boolean): String {
     val startText = start.format(DATE_FORMATTER)
     val dates = if (start == end) startText else "$startText-${end.format(DATE_FORMATTER)}"
     if (!withCount) return dates
