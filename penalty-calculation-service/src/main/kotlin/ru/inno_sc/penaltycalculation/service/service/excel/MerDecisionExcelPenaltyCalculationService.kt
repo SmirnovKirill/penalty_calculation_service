@@ -1,16 +1,18 @@
 package ru.inno_sc.penaltycalculation.service.service.excel
 
 import java.math.BigDecimal
-import java.time.LocalDate
 import org.apache.poi.ss.usermodel.Sheet
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import ru.inno_sc.penaltycalculation.service.config.CommonConfig.Companion.DATE_FORMATTER
 import ru.inno_sc.penaltycalculation.service.domain.calculation.merdecision.MerDecisionExcelPenaltyCalculationResult
+import ru.inno_sc.penaltycalculation.service.domain.calculation.merdecision.MerDecisionKeyRatePeriod
 import ru.inno_sc.penaltycalculation.service.domain.calculation.merdecision.MerDecisionPenaltyCalculationResult
 import ru.inno_sc.penaltycalculation.service.domain.calculation.merdecision.MerDecisionReportInfo
 import ru.inno_sc.penaltycalculation.service.domain.calculation.merdecision.MerDecisionReportType
 import ru.inno_sc.penaltycalculation.service.domain.calculation.merdecision.MerDecisionReportingDelayPenalty
+import ru.inno_sc.penaltycalculation.service.domain.calculation.merdecision.toKeyRatePeriods
 import ru.inno_sc.penaltycalculation.service.util.MoneyUtils
+import ru.inno_sc.penaltycalculation.service.util.formatPlainDecimal
 
 class MerDecisionExcelPenaltyCalculationService : AbstractExcelService() {
   fun generate(excelResult: MerDecisionExcelPenaltyCalculationResult): ByteArray = XSSFWorkbook().use { workbook ->
@@ -26,6 +28,7 @@ class MerDecisionExcelPenaltyCalculationService : AbstractExcelService() {
     reports.forEach(formatting::formatReportSheet)
     writeFirstAccountingSheet(workbook, excelResult, formatting)
     writeSecondAccountingSheet(workbook, excelResult, formatting)
+    writeKeyRatesSheet(workbook, result, styles, formatting)
     workbook.setActiveSheet(0)
 
     workbook.toByteArray()
@@ -46,7 +49,7 @@ class MerDecisionExcelPenaltyCalculationService : AbstractExcelService() {
     sheet.writeRow("Номер этапа", result.stageNumber.toString())
     sheet.writeRow("Дата расчёта", result.calculationDate.format(DATE_FORMATTER))
     sheet.writeRow("Сумма дебиторской задолженности", MoneyUtils.formatMoney(result.stageAmount))
-    sheet.writeRow("Ключевая ставка", "${result.keyRatePercent.stripTrailingZeros().toPlainString()}%")
+    sheet.writeRow("Ключевые ставки по периодам", "См. лист «$KEY_RATES_SHEET_NAME»")
     sheet.writeRow("Плановая подача отчётности", result.reportingDelayPenalty.reportPlannedSubmissionDate.format(DATE_FORMATTER))
     sheet.writeRow("Фактическая подача отчётности", result.reportingDelayPenalty.reportActualSubmissionDate.format(DATE_FORMATTER))
     sheet.writeRow("Дата планового завершения работ", result.stageCompletionPenalty.plannedCompletionDate.format(DATE_FORMATTER))
@@ -81,7 +84,7 @@ class MerDecisionExcelPenaltyCalculationService : AbstractExcelService() {
       sheet,
       "за несвоевременное предоставление отчётности",
       result,
-      reporting.totalDaysForCalculation.size,
+      reporting.keyRatesByDay.toKeyRatePeriods(),
       reporting.penalty,
       styles,
     )
@@ -91,18 +94,21 @@ class MerDecisionExcelPenaltyCalculationService : AbstractExcelService() {
     sheet: Sheet,
     title: String,
     result: MerDecisionPenaltyCalculationResult,
-    days: Int,
+    keyRatePeriods: List<MerDecisionKeyRatePeriod>,
     penalty: BigDecimal,
     styles: ExcelStyles,
   ) {
     sheet.writeRow(
       "Формула расчета",
-      "Сумма дебиторской задолженности × ключевая ставка ЦБ / 100 × дни просрочки / 300. Сумма округляется математически до копейки.",
+      "Сумма дебиторской задолженности × Σ (дни периода × ставка периода / 100) × (1 / 300). " +
+        "Сумма округляется математически до копейки.",
     )
     val stageAmount = MoneyUtils.formatMoney(result.stageAmount)
-    val keyRatePercent = result.keyRatePercent.stripTrailingZeros().toPlainString()
+    val rateTerms = keyRatePeriods.joinToString(" + ") { period ->
+      "${period.dayCount} × (${formatPlainDecimal(period.keyRatePercent)} / 100)"
+    }.ifEmpty { "0" }
     val formattedPenalty = MoneyUtils.formatMoney(penalty)
-    sheet.writeRow("Расчёт неустойки $title", "$stageAmount × $keyRatePercent / 100 × $days / 300 = $formattedPenalty")
+    sheet.writeRow("Расчёт неустойки $title", "$stageAmount × ($rateTerms) × (1 / 300) = $formattedPenalty")
     sheet.writeStyledRow(styles.reportHeading, "Размер неустойки $title", formattedPenalty)
   }
 
@@ -120,7 +126,7 @@ class MerDecisionExcelPenaltyCalculationService : AbstractExcelService() {
       sheet,
       "за несвоевременное достижение результатов",
       result,
-      completion.overdueDays.size,
+      completion.keyRatesByDay.toKeyRatePeriods(),
       completion.penalty,
       styles,
     )
@@ -296,22 +302,35 @@ class MerDecisionExcelPenaltyCalculationService : AbstractExcelService() {
     val result = excelResult.calculationResult
     sheet.writeRow("Расчет размера неустойки")
     sheet.writeRow()
-    val rateHeading = "Ключевая ставка Центрального банка РФ на ${result.calculationDate.format(DATE_FORMATTER)}"
-    sheet.writeRow("Пункт", "Количество дней просрочки", "Сумма дебиторской задолженности", rateHeading, "Сумма неустойки, руб.", "")
+    sheet.writeRow(
+      "Пункт",
+      "Количество дней просрочки",
+      "Сумма дебиторской задолженности",
+      "Сумма ключевых ставок ЦБ за дни просрочки, %",
+      "Сумма неустойки, руб.",
+      "",
+    )
     val reporting = result.reportingDelayPenalty
     listOf(MerDecisionReportType.GRANT, MerDecisionReportType.EXTRA_BUDGET, MerDecisionReportType.TECHNICAL).forEachIndexed { index, reportType ->
       sheet.writeRow(
         "${index + 1}.",
         excelResult.includedDaysForReport(reportType).size,
         result.stageAmount,
-        excelResult.keyRateFraction,
+        excelResult.keyRatePercentSumForReport(reportType).movePointLeft(2),
         excelResult.referencePenaltyForReport(reportType),
         "",
       )
       sheet.writeRow("", "", "", "", "", "")
     }
     val totalDays = reporting.totalDaysForCalculation.size
-    return sheet.writeRow("ИТОГО:  ", totalDays, result.stageAmount, excelResult.keyRateFraction, reporting.penalty, "").rowNum
+    return sheet.writeRow(
+      "ИТОГО:  ",
+      totalDays,
+      result.stageAmount,
+      reporting.keyRatePercentSum.movePointLeft(2),
+      reporting.penalty,
+      "",
+    ).rowNum
   }
 
   private fun writeAccountingTotal(sheet: Sheet, result: MerDecisionPenaltyCalculationResult) {
@@ -332,6 +351,7 @@ class MerDecisionExcelPenaltyCalculationService : AbstractExcelService() {
     val calculationResult = excelCalculationResult.calculationResult
     val stageCompletionPenalty = calculationResult.stageCompletionPenalty
     val overdueDayCount = stageCompletionPenalty.overdueDays.size
+    val keyRateSum = stageCompletionPenalty.keyRatePercentSum.movePointLeft(2)
 
     sheet.writeRow("Бухгалтерская справка по расчету неустойки")
     sheet.writeRow(calculationResult.calculationDate)
@@ -347,7 +367,7 @@ class MerDecisionExcelPenaltyCalculationService : AbstractExcelService() {
       "",
       "Количество дней просрочки",
       "Сумма дебиторской задолженности",
-      "Ключевая ставка Центрального банка РФ, %",
+      "Сумма ключевых ставок ЦБ за дни просрочки, %",
       "Сумма неустойки, руб.",
       "",
     )
@@ -357,7 +377,7 @@ class MerDecisionExcelPenaltyCalculationService : AbstractExcelService() {
       stageCompletionPenalty.actualCompletionDate,
       overdueDayCount,
       calculationResult.stageAmount,
-      excelCalculationResult.keyRateFraction,
+      keyRateSum,
       stageCompletionPenalty.penalty,
       "",
     )
@@ -366,7 +386,7 @@ class MerDecisionExcelPenaltyCalculationService : AbstractExcelService() {
       "",
       overdueDayCount,
       calculationResult.stageAmount,
-      excelCalculationResult.keyRateFraction,
+      keyRateSum,
       stageCompletionPenalty.penalty,
       ""
     )
@@ -380,7 +400,48 @@ class MerDecisionExcelPenaltyCalculationService : AbstractExcelService() {
     formatting.formatSecondAccountingSheet(sheet)
   }
 
+  private fun writeKeyRatesSheet(
+    workbook: XSSFWorkbook,
+    result: MerDecisionPenaltyCalculationResult,
+    styles: ExcelStyles,
+    formatting: MerDecisionExcelFormatting,
+  ) {
+    val sheet = workbook.createSheet(KEY_RATES_SHEET_NAME)
+    writeKeyRatePeriods(
+      sheet,
+      "Несвоевременное предоставление отчётности",
+      result.reportingDelayPenalty.keyRatesByDay.toKeyRatePeriods(),
+      styles,
+    )
+    sheet.writeRow()
+    writeKeyRatePeriods(
+      sheet,
+      "Несвоевременное достижение результатов этапа",
+      result.stageCompletionPenalty.keyRatesByDay.toKeyRatePeriods(),
+      styles,
+    )
+    formatting.formatKeyRatesSheet(sheet)
+  }
+
+  private fun writeKeyRatePeriods(
+    sheet: Sheet,
+    title: String,
+    keyRatePeriods: List<MerDecisionKeyRatePeriod>,
+    styles: ExcelStyles,
+  ) {
+    sheet.writeStyledRow(styles.reportHeading, title)
+    sheet.writeStyledRow(styles.tableHeading, "Начало периода", "Конец периода", "Дней", "Ключевая ставка, %")
+    for (period in keyRatePeriods) {
+      val row = sheet.writeRow(period.startDate, period.endDate, period.dayCount, period.keyRatePercent.movePointLeft(2))
+      row.getCell(0).cellStyle = styles.tableDate
+      row.getCell(1).cellStyle = styles.tableDate
+      row.getCell(2).cellStyle = styles.table
+      row.getCell(3).cellStyle = styles.percent
+    }
+  }
+
   private companion object {
+    const val KEY_RATES_SHEET_NAME = "Ключевые ставки"
     val REPORT_NUMBERS = linkedMapOf(
       MerDecisionReportType.GRANT to 1,
       MerDecisionReportType.EXTRA_BUDGET to 2,

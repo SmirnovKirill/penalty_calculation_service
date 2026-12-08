@@ -2,6 +2,8 @@ import { checkDateFields, checkObjectFields } from '../calculation-ui.js';
 import { isAmountDraft, normalizeAmount } from '../form-validation.js';
 import { checkDaysToExclude, checkReportCases, readDaysToExclude, readReportCases } from '../report-request.js';
 
+export const CONTRACT_NUMBER_PREFIX = '70-20';
+
 export function getRequestData(reportForm) {
   const value = name => reportForm.elements.namedItem(name).value;
   const stageNumber = value('stageNumber');
@@ -12,7 +14,7 @@ export function getRequestData(reportForm) {
   return {
     formatVersion: 1,
     stageNumber: stageNumber ? Number(stageNumber) : null,
-    contractNumber: `Г-00${value('contractNumber')}`,
+    contractNumber: `${CONTRACT_NUMBER_PREFIX}${value('contractNumber')}`,
     stageAmount: normalizeAmount(value('stageAmount')),
     reportPlannedSubmissionDate: value('reportPlannedSubmissionDate'),
     reportActualSubmissionDate: value('reportActualSubmissionDate'),
@@ -40,7 +42,7 @@ export function checkRequestData(data) {
   checkObjectFields(data, 'Запрос', ['formatVersion', 'stageNumber', 'contractNumber', 'stageAmount', 'reportPlannedSubmissionDate', 'reportActualSubmissionDate', ...reports, 'calculationDate']);
   if (data.formatVersion !== 1) throw Error('formatVersion: поддерживается только версия 1.');
   if ('stageNumber' in data && data.stageNumber !== null && (!Number.isInteger(data.stageNumber) || data.stageNumber < 1 || data.stageNumber > 10)) throw Error('stageNumber: укажите номер этапа целым числом от 1 до 10.');
-  if ('contractNumber' in data && (typeof data.contractNumber !== 'string' || !/^Г-00\d{0,2}$/.test(data.contractNumber))) throw Error('contractNumber: ожидается номер с префиксом Г-00 и двумя цифрами.');
+  if ('contractNumber' in data) checkContractNumberDraft(data.contractNumber);
   if ('stageAmount' in data && typeof data.stageAmount !== 'string') throw Error('stageAmount: передайте сумму дебиторской задолженности строкой для сохранения точности.');
   if ('stageAmount' in data && !isAmountDraft(data.stageAmount)) throw Error('stageAmount: укажите сумму дебиторской задолженности цифрами, с точностью до двух знаков после запятой.');
   checkDateFields(data, 'Запрос', ['reportPlannedSubmissionDate', 'reportActualSubmissionDate']);
@@ -53,4 +55,11 @@ export function checkRequestData(data) {
     checkDaysToExclude(report.daysToExclude, `${reportName}.daysToExclude`);
   }
   checkDateFields(data, 'Запрос', ['calculationDate']);
+}
+
+function checkContractNumberDraft(value) {
+  if (typeof value !== 'string' || !value.startsWith(CONTRACT_NUMBER_PREFIX)
+      || !/^(?:\d{0,2}|\d{2}-\d{1,6})$/.test(value.slice(CONTRACT_NUMBER_PREFIX.length))) {
+    throw Error('contractNumber: ожидается номер в формате 70-20XX-XXXXXX.');
+  }
 }

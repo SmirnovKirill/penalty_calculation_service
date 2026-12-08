@@ -27,7 +27,7 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
         reportPlannedSubmissionDate = date("24.02.2026"),
         grantReport = MerDecisionGrantReportDto(
           cases = listOf(case("02.03.2026", "08.03.2026")),
-          reportApprovalDate = date("10.03.2026"),
+          reportApprovalDate = date("17.03.2026"),
           daysToExclude = DaysToExcludeDto(),
         ),
         technicalReport = request.technicalReport.copy(
@@ -44,9 +44,34 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
       result.reportingDelayPenalty.totalDaysForCalculation
     )
     assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026"), result.stageCompletionPenalty.overdueDays)
-    assertEquals(BigDecimal("280.00"), result.reportingDelayPenalty.penalty)
-    assertEquals(BigDecimal("140.00"), result.stageCompletionPenalty.penalty)
-    assertEquals(BigDecimal("420.00"), result.totalPenalty)
+    assertEquals(BigDecimal("310.00"), result.reportingDelayPenalty.penalty)
+    assertEquals(BigDecimal("155.00"), result.stageCompletionPenalty.penalty)
+    assertEquals(BigDecimal("465.00"), result.totalPenalty)
+  }
+
+  @Test
+  fun `both penalties use the rate of each overdue day across a rate change`() {
+    val request = request()
+    val result = service.calculate(
+      request.copy(
+        reportPlannedSubmissionDate = date("14.02.2026"),
+        reportActualSubmissionDate = date("16.02.2026"),
+        technicalReport = request.technicalReport.copy(
+          plannedCompletionDate = date("14.02.2026"),
+          actualCompletionDate = date("16.02.2026"),
+        ),
+      )
+    )
+
+    val keyRatesByDay = mapOf(
+      date("15.02.2026") to BigDecimal("16.00"),
+      date("16.02.2026") to BigDecimal("15.50"),
+    )
+    assertEquals(keyRatesByDay, result.reportingDelayPenalty.keyRatesByDay)
+    assertEquals(keyRatesByDay, result.stageCompletionPenalty.keyRatesByDay)
+    assertEquals(BigDecimal("105.00"), result.reportingDelayPenalty.penalty)
+    assertEquals(BigDecimal("105.00"), result.stageCompletionPenalty.penalty)
+    assertEquals(BigDecimal("210.00"), result.totalPenalty)
   }
 
   @Test
@@ -95,7 +120,7 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
       days("26.02.2026", "27.02.2026", "06.03.2026", "07.03.2026", "08.03.2026", "09.03.2026"),
       result.totalDaysForCalculation
     )
-    assertEquals(BigDecimal("280.00"), result.penalty)
+    assertEquals(BigDecimal("310.00"), result.penalty)
   }
 
   @Test
@@ -226,8 +251,8 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
     assertEquals(emptyList<LocalDate>(), reporting.technicalReport.daysToExcludeRevisionsOnly)
     assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026", "09.03.2026"), reporting.totalDaysToExclude)
     assertEquals(days("10.03.2026"), reporting.totalDaysForCalculation)
-    assertEquals(BigDecimal("46.67"), reporting.penalty)
-    assertEquals(BigDecimal("46.67"), result.totalPenalty)
+    assertEquals(BigDecimal("51.67"), reporting.penalty)
+    assertEquals(BigDecimal("51.67"), result.totalPenalty)
   }
 
   @Test
@@ -251,7 +276,7 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
     assertEquals(days("06.03.2026", "07.03.2026"), reporting.extraBudgetReport.daysForCalculationRevisionsOnly)
     assertEquals(emptyList<LocalDate>(), reporting.totalDaysToExclude)
     assertEquals(days("06.03.2026", "07.03.2026"), reporting.totalDaysForCalculation)
-    assertEquals(BigDecimal("93.33"), reporting.penalty)
+    assertEquals(BigDecimal("103.33"), reporting.penalty)
   }
 
   @Test
@@ -280,7 +305,7 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
     assertEquals(days("06.03.2026", "07.03.2026"), reporting.totalOverdueDays)
     assertEquals(days("07.03.2026"), reporting.totalDaysToExclude)
     assertEquals(days("06.03.2026"), reporting.totalDaysForCalculation)
-    assertEquals(BigDecimal("46.67"), reporting.penalty)
+    assertEquals(BigDecimal("51.67"), reporting.penalty)
   }
 
   @Test
@@ -319,7 +344,7 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
     assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026", "09.03.2026", "10.03.2026"), reporting.totalOverdueDays)
     assertEquals(emptyList<LocalDate>(), reporting.totalDaysToExclude)
     assertEquals(days("06.03.2026", "07.03.2026", "08.03.2026", "09.03.2026", "10.03.2026"), reporting.totalDaysForCalculation)
-    assertEquals(BigDecimal("233.33"), reporting.penalty)
+    assertEquals(BigDecimal("258.33"), reporting.penalty)
   }
 
   @Test
@@ -386,7 +411,7 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
     assertEquals(days("27.02.2026", "06.03.2026"), reporting.totalOverdueDays)
     assertEquals(days("06.03.2026"), reporting.totalDaysToExclude)
     assertEquals(days("27.02.2026"), reporting.totalDaysForCalculation)
-    assertEquals(BigDecimal("46.67"), reporting.penalty)
+    assertEquals(BigDecimal("51.67"), reporting.penalty)
     assertEquals(
       days("27.02.2026", "28.02.2026", "01.03.2026", "02.03.2026", "03.03.2026", "04.03.2026", "05.03.2026", "06.03.2026", "07.03.2026"),
       result.stageCompletionPenalty.overdueDays
@@ -398,8 +423,8 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
       ),
       result.totalDaysForCalculation
     )
-    assertEquals(BigDecimal("420.00"), result.stageCompletionPenalty.penalty)
-    assertEquals(BigDecimal("466.67"), result.totalPenalty)
+    assertEquals(BigDecimal("465.00"), result.stageCompletionPenalty.penalty)
+    assertEquals(BigDecimal("516.67"), result.totalPenalty)
   }
 
   @Test
@@ -410,7 +435,7 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
         reportPlannedSubmissionDate = date("26.02.2026"),
         grantReport = MerDecisionGrantReportDto(
           cases = listOf(case("02.03.2026", "06.03.2026")),
-          reportApprovalDate = date("10.03.2026"),
+          reportApprovalDate = date("17.03.2026"),
           daysToExclude = DaysToExcludeDto(),
         ),
         technicalReport = request.technicalReport.copy(
@@ -429,9 +454,9 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
       ),
       result.totalDaysForCalculation
     )
-    assertEquals(BigDecimal("93.33"), result.reportingDelayPenalty.penalty)
-    assertEquals(BigDecimal("420.00"), result.stageCompletionPenalty.penalty)
-    assertEquals(BigDecimal("513.33"), result.totalPenalty)
+    assertEquals(BigDecimal("103.33"), result.reportingDelayPenalty.penalty)
+    assertEquals(BigDecimal("465.00"), result.stageCompletionPenalty.penalty)
+    assertEquals(BigDecimal("568.33"), result.totalPenalty)
   }
 
   @Test
@@ -440,24 +465,24 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
     val request = MerDecisionCalculatePenaltyRequestDto(
       formatVersion = 1,
       stageNumber = 1,
-      contractNumber = "Г-0001",
+      contractNumber = "70-2026-000001",
       stageAmount = BigDecimal("225"),
       calculationDate = date("28.10.2026"),
       reportPlannedSubmissionDate = date("02.03.2026"),
       reportActualSubmissionDate = date("03.03.2026"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("04.03.2026"),
+        reportApprovalDate = date("18.03.2026"),
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("04.03.2026"),
+        reportApprovalDate = date("18.03.2026"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("04.03.2026"),
+        reportApprovalDate = date("18.03.2026"),
         plannedCompletionDate = date("02.03.2026"),
         actualCompletionDate = date("03.03.2026"),
         daysToExclude = DaysToExcludeDto(),
@@ -468,11 +493,11 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
 
     assertEquals(1, result.reportingDelayPenalty.totalDaysForCalculation.size)
     assertEquals(1, result.stageCompletionPenalty.overdueDays.size)
-    // Каждый раздел: 225 × 14 / 100 / 300 = 0.105 → 0.11 рубля.
-    assertEquals(BigDecimal("0.11"), result.reportingDelayPenalty.penalty)
-    assertEquals(BigDecimal("0.11"), result.stageCompletionPenalty.penalty)
-    // Складываем округлённые суммы: 0.11 + 0.11 = 0.22, а не 0.21.
-    assertEquals(BigDecimal("0.22"), result.totalPenalty)
+    // Каждый раздел: 225 × 15.5 / 100 / 300 = 0.11625 → 0.12 рубля.
+    assertEquals(BigDecimal("0.12"), result.reportingDelayPenalty.penalty)
+    assertEquals(BigDecimal("0.12"), result.stageCompletionPenalty.penalty)
+    // Складываем округлённые суммы: 0.12 + 0.12 = 0.24, а не 0.23.
+    assertEquals(BigDecimal("0.24"), result.totalPenalty)
   }
 
   @Test
@@ -481,24 +506,24 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
     val request = MerDecisionCalculatePenaltyRequestDto(
       formatVersion = 1,
       stageNumber = 1,
-      contractNumber = "Г-0001",
-      stageAmount = BigDecimal("224"),
+      contractNumber = "70-2026-000001",
+      stageAmount = BigDecimal("200"),
       calculationDate = date("28.10.2026"),
       reportPlannedSubmissionDate = date("02.03.2026"),
       reportActualSubmissionDate = date("03.03.2026"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("04.03.2026"),
+        reportApprovalDate = date("18.03.2026"),
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("04.03.2026"),
+        reportApprovalDate = date("18.03.2026"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("04.03.2026"),
+        reportApprovalDate = date("18.03.2026"),
         plannedCompletionDate = date("02.03.2026"),
         actualCompletionDate = date("03.03.2026"),
         daysToExclude = DaysToExcludeDto(),
@@ -509,7 +534,7 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
 
     assertEquals(1, result.reportingDelayPenalty.totalDaysForCalculation.size)
     assertEquals(1, result.stageCompletionPenalty.overdueDays.size)
-    // Каждый раздел: 224 × 14 / 100 / 300 = 0.104533… → 0.10 рубля.
+    // Каждый раздел: 200 × 15.5 / 100 / 300 = 0.103333… → 0.10 рубля.
     assertEquals(BigDecimal("0.10"), result.reportingDelayPenalty.penalty)
     assertEquals(BigDecimal("0.10"), result.stageCompletionPenalty.penalty)
     // Складываем округлённые суммы: 0.10 + 0.10 = 0.20, а не 0.21.
@@ -522,23 +547,23 @@ class MerDecisionPenaltyCalculationServiceTest : AbstractTest() {
       formatVersion = 1,
       stageNumber = 1,
       calculationDate = date("28.10.2026"),
-      contractNumber = "Г-0001",
+      contractNumber = "70-2026-000001",
       stageAmount = BigDecimal("100000"),
       reportPlannedSubmissionDate = date("27.02.2026"),
       reportActualSubmissionDate = date("27.02.2026"),
       grantReport = MerDecisionGrantReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.03.2026"),
+        reportApprovalDate = date("17.03.2026"),
         daysToExclude = DaysToExcludeDto(),
       ),
       extraBudgetReport = MerDecisionExtraBudgetReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.03.2026"),
+        reportApprovalDate = date("17.03.2026"),
         daysToExclude = DaysToExcludeDto(),
       ),
       technicalReport = MerDecisionTechnicalReportDto(
         cases = listOf(case),
-        reportApprovalDate = date("10.03.2026"),
+        reportApprovalDate = date("17.03.2026"),
         plannedCompletionDate = date("26.02.2026"),
         actualCompletionDate = date("26.02.2026"),
         daysToExclude = DaysToExcludeDto(),

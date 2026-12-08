@@ -71,7 +71,7 @@ internal class MerDecisionExcelFormatting(private val styles: ExcelStyles) : Abs
         "A1:A2", // Номер пункта расчёта
         "B1:B2", // Количество дней просрочки
         "C1:C2", // Сумма дебиторской задолженности
-        "D1:D2", // Ключевая ставка
+        "D1:D2", // Сумма ключевых ставок
         "E1:F2", // Сумма неустойки
         rowOffset = row,
       )
@@ -121,13 +121,13 @@ internal class MerDecisionExcelFormatting(private val styles: ExcelStyles) : Abs
     for (row in (start + 3) until total step 2) {
       sheet.styleCells(styles.table, "A1:B2", startRow = row) // Номер пункта и дни просрочки
       sheet.styleCells(styles.money, "C1:C2", startRow = row) // Сумма дебиторской задолженности
-      sheet.styleCells(styles.percent, "D1:D2", startRow = row) // Ключевая ставка
+      sheet.styleCells(styles.percent, "D1:D2", startRow = row) // Сумма ключевых ставок
       sheet.styleCells(styles.money, "E1:F2", startRow = row) // Сумма неустойки
     }
     sheet.styleCells(styles.totalText, "A1", startRow = total) // Подпись «ИТОГО»
     sheet.styleCells(styles.tableHeading, "B1", startRow = total) // Общее количество дней просрочки
     sheet.styleCells(styles.totalMoney, "C1", startRow = total) // Сумма дебиторской задолженности в итоговой строке
-    sheet.styleCells(styles.totalPercent, "D1", startRow = total) // Ключевая ставка в итоговой строке
+    sheet.styleCells(styles.totalPercent, "D1", startRow = total) // Сумма ключевых ставок в итоговой строке
     sheet.styleCells(styles.totalMoney, "E1:F1", startRow = total) // Итоговая неустойка в таблице
     sheet.styleCells(styles.moneyWithoutBorder, "G3", startRow = total) // Итоговая неустойка под таблицей
     sheet.styleCells(styles.text, "A4:H4", startRow = total) // Сумма прописью
@@ -135,7 +135,7 @@ internal class MerDecisionExcelFormatting(private val styles: ExcelStyles) : Abs
   }
 
   fun formatSecondAccountingSheet(sheet: Sheet) {
-    sheet.setColumnWidths(18, 18, 18, 14, 27, 12, 18, 12)
+    sheet.setColumnWidths(18, 18, 18, 23, 27, 12, 18, 12)
     merge(
       sheet,
       "A1:J1", // Название справки
@@ -143,7 +143,7 @@ internal class MerDecisionExcelFormatting(private val styles: ExcelStyles) : Abs
       "A10:B10", // Заголовок плановой и фактической дат завершения работ
       "C10:C11", // Заголовок количества дней просрочки
       "D10:D11", // Заголовок суммы дебиторской задолженности
-      "E10:E11", // Заголовок ключевой ставки
+      "E10:E11", // Заголовок суммы ключевых ставок
       "F10:G11", // Заголовок суммы неустойки
       "F12:G12", // Сумма неустойки
       "A13:B13", // Подпись «Итого»
@@ -162,11 +162,11 @@ internal class MerDecisionExcelFormatting(private val styles: ExcelStyles) : Abs
     sheet.styleCells(styles.tableDate, "A12:B12") // Плановая и фактическая даты завершения работ
     sheet.styleCells(styles.table, "C12") // Количество дней просрочки
     sheet.styleCells(styles.money, "D12") // Сумма дебиторской задолженности
-    sheet.styleCells(styles.percent, "E12") // Ключевая ставка
+    sheet.styleCells(styles.percent, "E12") // Сумма ключевых ставок
     sheet.styleCells(styles.money, "F12:G12") // Сумма неустойки
     sheet.styleCells(styles.tableHeading, "A13:C13") // Подпись «Итого» и количество дней просрочки
     sheet.styleCells(styles.totalMoney, "D13") // Сумма дебиторской задолженности в итоговой строке
-    sheet.styleCells(styles.totalPercent, "E13") // Ключевая ставка в итоговой строке
+    sheet.styleCells(styles.totalPercent, "E13") // Сумма ключевых ставок в итоговой строке
     sheet.styleCells(styles.totalMoney, "F13:G13") // Итоговая неустойка в таблице
 
     sheet.styleCells(styles.text, "A15:F15") // Подпись к сумме под таблицей
@@ -174,5 +174,9 @@ internal class MerDecisionExcelFormatting(private val styles: ExcelStyles) : Abs
     sheet.styleCells(styles.text, "A16:J16") // Сумма прописью
     sheet.styleCells(styles.text, "A18:J18") // Строка для подписи главного бухгалтера
     configurePrint(sheet)
+  }
+
+  fun formatKeyRatesSheet(sheet: Sheet) {
+    sheet.setColumnWidths(48, 18, 9, 23)
   }
 }

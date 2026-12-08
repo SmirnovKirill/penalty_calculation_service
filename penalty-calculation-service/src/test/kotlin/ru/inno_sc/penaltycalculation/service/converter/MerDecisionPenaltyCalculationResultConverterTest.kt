@@ -3,6 +3,7 @@ package ru.inno_sc.penaltycalculation.service.converter
 import java.math.BigDecimal
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import ru.inno_sc.penaltycalculation.api.penalty.response.MerDecisionKeyRatePeriodDto
 import ru.inno_sc.penaltycalculation.api.penalty.response.MerDecisionPenaltyCalculationResultDto
 import ru.inno_sc.penaltycalculation.api.penalty.response.MerDecisionReportRevisionCaseDto
 import ru.inno_sc.penaltycalculation.api.penalty.response.MerDecisionReportRevisionDto
@@ -31,10 +32,9 @@ class MerDecisionPenaltyCalculationResultConverterTest : AbstractTest() {
 
     val result = MerDecisionPenaltyCalculationResult(
       stageNumber = 4,
-      contractNumber = "Г-0029",
+      contractNumber = "70-2026-000029",
       stageAmount = BigDecimal("1000000.25"),
       calculationDate = date("28.10.2026"),
-      keyRatePercent = BigDecimal("14.50"),
       reportingDelayPenalty = MerDecisionReportingDelayPenalty(
         reportPlannedSubmissionDate = date("10.11.2025"),
         reportActualSubmissionDate = date("12.11.2025"),
@@ -83,7 +83,13 @@ class MerDecisionPenaltyCalculationResultConverterTest : AbstractTest() {
         totalOverdueDays = totalOverdueDays,
         totalDaysToExclude = totalDaysToExclude,
         totalDaysForCalculation = totalDaysForCalculation,
-        penalty = BigDecimal("1933.34"),
+        keyRatesByDay = mapOf(
+          date("11.11.2025") to BigDecimal("17.00"),
+          date("12.11.2025") to BigDecimal("16.50"),
+          date("18.11.2025") to BigDecimal("16.50"),
+          date("20.11.2025") to BigDecimal("16.50"),
+        ),
+        penalty = BigDecimal("2216.67"),
         totalOverdueDaysRevisionsOnly = grantReportOverdueDays + technicalReportDays,
         totalDaysToExcludeRevisionsOnly = grantReportDaysToExclude,
         totalDaysForCalculationRevisionsOnly = grantReportDaysForCalculation + technicalReportDays,
@@ -92,17 +98,17 @@ class MerDecisionPenaltyCalculationResultConverterTest : AbstractTest() {
         plannedCompletionDate = date("19.11.2025"),
         actualCompletionDate = date("20.11.2025"),
         overdueDays = technicalReportDays,
-        penalty = BigDecimal("483.34"),
+        keyRatesByDay = mapOf(date("20.11.2025") to BigDecimal("16.50")),
+        penalty = BigDecimal("550.00"),
       ),
       totalDaysForCalculation = totalDaysForCalculation + technicalReportDays,
-      totalPenalty = BigDecimal("2416.68"),
+      totalPenalty = BigDecimal("2766.67"),
     )
     val expected = MerDecisionPenaltyCalculationResultDto(
       stageNumber = 4,
-      contractNumber = "Г-0029",
+      contractNumber = "70-2026-000029",
       stageAmount = "1\u00a0000\u00a0000,25\u00a0₽",
       calculationDate = date("28.10.2026"),
-      keyRatePercent = "14.5%",
       reportingDelayPenalty = MerDecisionReportingDelayPenaltyDto(
         initialSubmissionDaysForCalculation = initialSubmissionDaysForCalculation,
         grantReport = MerDecisionReportRevisionDto(
@@ -137,14 +143,21 @@ class MerDecisionPenaltyCalculationResultConverterTest : AbstractTest() {
         totalOverdueDays = totalOverdueDays,
         totalDaysToExclude = totalDaysToExclude,
         totalDaysForCalculation = totalDaysForCalculation,
-        penalty = "1\u00a0933,34\u00a0₽",
+        keyRatePeriods = listOf(
+          MerDecisionKeyRatePeriodDto(date("11.11.2025"), date("11.11.2025"), 1, "17"),
+          MerDecisionKeyRatePeriodDto(date("12.11.2025"), date("12.11.2025"), 1, "16.5"),
+          MerDecisionKeyRatePeriodDto(date("18.11.2025"), date("18.11.2025"), 1, "16.5"),
+          MerDecisionKeyRatePeriodDto(date("20.11.2025"), date("20.11.2025"), 1, "16.5"),
+        ),
+        penalty = "2\u00a0216,67\u00a0₽",
       ),
       stageCompletionPenalty = MerDecisionStageCompletionPenaltyDto(
         overdueDays = technicalReportDays,
-        penalty = "483,34\u00a0₽",
+        keyRatePeriods = listOf(MerDecisionKeyRatePeriodDto(date("20.11.2025"), date("20.11.2025"), 1, "16.5")),
+        penalty = "550,00\u00a0₽",
       ),
       totalDaysForCalculation = totalDaysForCalculation + technicalReportDays,
-      totalPenalty = "2\u00a0416,68\u00a0₽",
+      totalPenalty = "2\u00a0766,67\u00a0₽",
     )
 
     assertEquals(expected, result.toDto())

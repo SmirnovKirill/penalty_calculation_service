@@ -5,7 +5,8 @@ export function renderCalculation(calculationResult, caseTemplate, penaltyCalcul
   calculationResult.querySelector('[data-result-field="contractNumber"]').textContent = penaltyCalculationResult.contractNumber;
   calculationResult.querySelector('[data-result-field="stageAmount"]').textContent = penaltyCalculationResult.stageAmount;
   calculationResult.querySelector('[data-result-field="calculationDate"]').textContent = penaltyCalculationResult.calculationDate;
-  calculationResult.querySelector('[data-result-field="keyRatePercent"]').textContent = penaltyCalculationResult.keyRatePercent;
+
+  const keyRateTerm = calculationResult.querySelector('[data-key-rate-term]');
 
   const reportingDelayPanel = calculationResult.querySelector('[data-stage="reportingDelayPenalty"]');
   const reportingDelayPenalty = penaltyCalculationResult.reportingDelayPenalty;
@@ -27,29 +28,39 @@ export function renderCalculation(calculationResult, caseTemplate, penaltyCalcul
   totalDays.querySelector('[data-result-field="totalDaysToExclude"]').textContent = reportingDelayPenalty.totalDaysToExclude.join(', ') || 'нет';
   totalDays.querySelector('[data-result-field="totalDaysForCalculation.length"]').textContent = reportingDelayPenalty.totalDaysForCalculation.length;
   totalDays.querySelector('[data-result-field="totalDaysForCalculation"]').textContent = reportingDelayPenalty.totalDaysForCalculation.join(', ') || 'нет';
-  const keyRatePercent = penaltyCalculationResult.keyRatePercent.replace(/%$/, '');
   const reportingDelayFormula = reportingDelayPanel.querySelector('[data-reporting-delay-formula]');
   reportingDelayFormula.querySelector('[data-result-field="stageAmount"]').textContent = penaltyCalculationResult.stageAmount;
-  reportingDelayFormula.querySelector('[data-result-field="keyRatePercent"]').textContent = keyRatePercent;
-  reportingDelayFormula.querySelector('[data-result-field="totalDaysForCalculation.length"]').textContent = reportingDelayPenalty.totalDaysForCalculation.length;
-  reportingDelayPanel.querySelector('[data-result-field="penalty"]').textContent = reportingDelayPenalty.penalty;
+  renderKeyRatePeriods(reportingDelayFormula, reportingDelayPenalty.keyRatePeriods, keyRateTerm);
+  reportingDelayFormula.querySelector('[data-result-field="penalty"]').textContent = reportingDelayPenalty.penalty;
 
   const stageCompletionPanel = calculationResult.querySelector('[data-stage="stageCompletionPenalty"]');
-  stageCompletionPanel.querySelector('[data-result-field="overdueDays.length"]').textContent = penaltyCalculationResult.stageCompletionPenalty.overdueDays.length;
-  stageCompletionPanel.querySelector('[data-result-field="overdueDays"]').textContent = penaltyCalculationResult.stageCompletionPenalty.overdueDays.join(', ') || 'нет';
+  const stageCompletionPenalty = penaltyCalculationResult.stageCompletionPenalty;
+  stageCompletionPanel.querySelector('[data-result-field="overdueDays.length"]').textContent = stageCompletionPenalty.overdueDays.length;
+  stageCompletionPanel.querySelector('[data-result-field="overdueDays"]').textContent = stageCompletionPenalty.overdueDays.join(', ') || 'нет';
   const stageCompletionFormula = stageCompletionPanel.querySelector('[data-stage-completion-formula]');
   stageCompletionFormula.querySelector('[data-result-field="stageAmount"]').textContent = penaltyCalculationResult.stageAmount;
-  stageCompletionFormula.querySelector('[data-result-field="keyRatePercent"]').textContent = keyRatePercent;
-  stageCompletionFormula.querySelector('[data-result-field="overdueDays.length"]').textContent = penaltyCalculationResult.stageCompletionPenalty.overdueDays.length;
-  stageCompletionPanel.querySelector('[data-result-field="penalty"]').textContent = penaltyCalculationResult.stageCompletionPenalty.penalty;
+  renderKeyRatePeriods(stageCompletionFormula, stageCompletionPenalty.keyRatePeriods, keyRateTerm);
+  stageCompletionFormula.querySelector('[data-result-field="penalty"]').textContent = stageCompletionPenalty.penalty;
 
   calculationResult.querySelector('.calculation-summary [data-result-field="totalDaysForCalculation.length"]').textContent = penaltyCalculationResult.totalDaysForCalculation.length;
   calculationResult.querySelector('[data-result-field="reportingDelayPenalty.penalty"]').textContent = reportingDelayPenalty.penalty;
-  calculationResult.querySelector('[data-result-field="stageCompletionPenalty.penalty"]').textContent = penaltyCalculationResult.stageCompletionPenalty.penalty;
+  calculationResult.querySelector('[data-result-field="stageCompletionPenalty.penalty"]').textContent = stageCompletionPenalty.penalty;
   calculationResult.querySelector('[data-result-field="totalPenalty"]').textContent = penaltyCalculationResult.totalPenalty;
 
   calculationResult.querySelector('details').open = false;
   calculationResult.hidden = false;
+}
+
+function renderKeyRatePeriods(formula, keyRatePeriods, termTemplate) {
+  const terms = formula.querySelector('[data-result-field="keyRatePeriods"]');
+  terms.textContent = keyRatePeriods.length ? '' : '0';
+  keyRatePeriods.forEach(({ dayCount, keyRatePercent }, index) => {
+    const term = termTemplate.content.cloneNode(true);
+    term.querySelector('[data-period-days]').textContent = dayCount;
+    term.querySelector('[data-period-rate]').textContent = keyRatePercent;
+    if (index > 0) terms.append(' + ');
+    terms.append(term);
+  });
 }
 
 function fillReportRevision(row, reportRevision, caseRows, caseTemplate) {

@@ -8,7 +8,6 @@ data class MerDecisionPenaltyCalculationResult(
   val contractNumber: String,
   val stageAmount: BigDecimal,
   val calculationDate: LocalDate,
-  val keyRatePercent: BigDecimal,
   val reportingDelayPenalty: MerDecisionReportingDelayPenalty,
   val stageCompletionPenalty: MerDecisionStageCompletionPenalty,
   val totalDaysForCalculation: List<LocalDate>,

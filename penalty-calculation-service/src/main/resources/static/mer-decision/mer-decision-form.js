@@ -2,7 +2,7 @@ import { hideCalculationCat, showCalculationCat } from '../cats/cats.js';
 import { bindReportTabs, downloadFile, downloadXlsx, loadFormTemplates, postRequest, readJsonFile, showResult, updateReportRevisionPlannedDates } from '../calculation-ui.js';
 import { calendarDaysBetween, dateError, formatAmount, formatDate, isCompleteAmount, parseDate, today, validateDateOrder } from '../form-validation.js';
 import { bindDaysToExclude, bindReportCases, fillDaysToExclude, fillReportCases, resetReportRows, validateDaysToExclude, validateReportCases } from '../report-fields.js';
-import { checkRequestData, getRequestData } from './mer-decision-request.js';
+import { checkRequestData, CONTRACT_NUMBER_PREFIX, getRequestData } from './mer-decision-request.js';
 import { renderCalculation } from './mer-decision-result.js';
 
 const modeRoot = document.querySelector('#mer-decision-mode');
@@ -41,7 +41,7 @@ bindReportTabs(tabs, reportPanels);
 reportForm.addEventListener('input', ({ target }) => {
   if (!target.matches('input')) return;
   if (target === stageNumber) target.value = target.value.replace(/\D/g, '');
-  if (target === contractNumber) target.value = target.value.replace(/\D/g, '').slice(0, 2);
+  if (target === contractNumber) formatContractNumber(target);
   if (target === stageAmount) formatAmount(target, 17);
   if (target.matches('[data-date]')) {
     formatDate(target);
@@ -51,6 +51,18 @@ reportForm.addEventListener('input', ({ target }) => {
   }
   validateForm();
 });
+
+function formatContractNumber(input) {
+  const suffix = input.value.replace(/^70-20(?=\d{2}-)/, '');
+  const digits = suffix.replace(/\D/g, '').slice(0, 8);
+  const formatted = digits.replace(/^(\d{2})(\d)/, '$1-$2');
+  if (input.value === formatted) return;
+
+  const digitsBeforeCaret = suffix.slice(0, input.selectionStart).replace(/\D/g, '').length;
+  const caret = digitsBeforeCaret + (digitsBeforeCaret > 2 ? 1 : 0);
+  input.value = formatted;
+  input.setSelectionRange(caret, caret);
+}
 
 for (const panel of reportPanels) {
   bindReportCases(panel, plannedDateHint, () => {
@@ -151,10 +163,8 @@ function stageNumberError(value) {
 }
 
 function contractNumberError(value) {
-  const number = Number(value);
-  const hasTwoDigits = /^\d{2}$/.test(value);
-  if (hasTwoDigits && number >= 1 && number <= 80) return '';
-  return 'Введите номер от 01 до 80.';
+  return /^(?:2[5-9]|[3-9]\d)-\d{6}$/.test(value)
+    ? '' : 'Введите номер в формате 70-20XX-XXXXXX с годом от 2025 до 2099.';
 }
 
 function stageAmountError(value) {
@@ -192,7 +202,7 @@ function fillRequestData(data) {
   checkRequestData(data);
   reportForm.reset();
   stageNumber.value = data.stageNumber ?? '';
-  contractNumber.value = data.contractNumber?.slice(4) ?? '';
+  contractNumber.value = data.contractNumber?.slice(CONTRACT_NUMBER_PREFIX.length) ?? '';
   stageAmount.value = data.stageAmount ?? '';
   formatAmount(stageAmount);
   reportPlannedSubmissionDate.value = data.reportPlannedSubmissionDate ?? '';

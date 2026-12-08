@@ -3,12 +3,13 @@ package ru.inno_sc.penaltycalculation.service.validation
 import java.time.LocalDate
 import ru.inno_sc.penaltycalculation.api.penalty.request.MerDecisionCalculatePenaltyRequestDto
 import ru.inno_sc.penaltycalculation.api.penalty.request.ReportCaseDto
+import ru.inno_sc.penaltycalculation.service.service.WorkdayService
 
-class MerDecisionPenaltyCalculationValidator : AbstractPenaltyCalculationValidator() {
+class MerDecisionPenaltyCalculationValidator(private val workdayService: WorkdayService) : AbstractPenaltyCalculationValidator() {
   fun validate(request: MerDecisionCalculatePenaltyRequestDto, today: LocalDate) {
     validateDate(request.calculationDate, "Дата расчёта", today)
-    require(request.contractNumber.matches(Regex("Г-00(0[1-9]|[1-7][0-9]|80)"))) {
-      "Укажите номер договора от Г-0001 до Г-0080."
+    require(request.contractNumber.matches(Regex("70-20(2[5-9]|[3-9][0-9])-[0-9]{6}"))) {
+      "Укажите номер договора в формате 70-20XX-XXXXXX, где год от 2025 до 2099."
     }
     require(request.stageAmount.signum() >= 0) { "Сумма дебиторской задолженности не может быть отрицательной." }
     require(request.stageNumber in 1..MAX_STAGE_NUMBER) { "Номер этапа должен быть от 1 до 10." }
@@ -66,9 +67,17 @@ class MerDecisionPenaltyCalculationValidator : AbstractPenaltyCalculationValidat
     require(!reportApprovalDate.isBefore(cases.last().actualSubmissionDate)) {
       "$name: согласование не может предшествовать последней подаче отчёта."
     }
+    val earliestCalendarApprovalDate = submitted.plusDays(MIN_REPORT_APPROVAL_WORKDAYS.toLong())
+    require(
+      !reportApprovalDate.isBefore(earliestCalendarApprovalDate) &&
+        !reportApprovalDate.isBefore(workdayService.addWorkdays(submitted, MIN_REPORT_APPROVAL_WORKDAYS)),
+    ) {
+      "$name: дата согласования отчёта должна быть не раньше чем через 10 рабочих дней после фактической подачи отчётности."
+    }
   }
 
   private companion object {
     const val MAX_STAGE_NUMBER = 10
+    const val MIN_REPORT_APPROVAL_WORKDAYS = 10
   }
 }
