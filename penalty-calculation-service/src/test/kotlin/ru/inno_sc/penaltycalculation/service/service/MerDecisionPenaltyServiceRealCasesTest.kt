@@ -13,7 +13,6 @@ import ru.inno_sc.penaltycalculation.api.penalty.request.MerDecisionCalculatePen
 import ru.inno_sc.penaltycalculation.service.AbstractTest.Companion.date
 import ru.inno_sc.penaltycalculation.service.Application
 import tools.jackson.databind.json.JsonMapper
-import tools.jackson.databind.node.ObjectNode
 
 @SpringBootTest(classes = [Application::class])
 class MerDecisionPenaltyServiceRealCasesTest {
@@ -28,14 +27,13 @@ class MerDecisionPenaltyServiceRealCasesTest {
 
   @Test
   fun `ROGA I KORYTA`() {
-    val request = readRequest("Г-0029_№3_29.10.2026.json")
+    val request = readRequest("70-2026-000029_№3_29.10.2026.json")
     val result = service.calculate(request)
 
     assertEquals(3, result.stageNumber)
-    assertEquals("Г-0029", result.contractNumber)
+    assertEquals("70-2026-000029", result.contractNumber)
     assertEquals(BigDecimal("50000000"), result.stageAmount)
     assertEquals(date("29.10.2026"), result.calculationDate)
-    assertEquals(BigDecimal("14.00"), result.keyRatePercent)
 
     // 1. Неустойка по задержке отчётности
     // 1.1 Первая сдача
@@ -94,31 +92,31 @@ class MerDecisionPenaltyServiceRealCasesTest {
       result.reportingDelayPenalty.totalDaysForCalculation
     )
     assertEquals(23, result.reportingDelayPenalty.totalDaysForCalculation.size)
-    assertEquals(BigDecimal("536666.67"), result.reportingDelayPenalty.penalty)
+    assertEquals(BigDecimal("366.00"), result.reportingDelayPenalty.keyRatePercentSum)
+    assertEquals(BigDecimal("610000.00"), result.reportingDelayPenalty.penalty)
 
     // 2. Неустойка по просрочке выполнения работ этапа
     assertEquals(
       dateRange("23.12.2025", "10.01.2026"),
       result.stageCompletionPenalty.overdueDays
     )
-    assertEquals(BigDecimal("443333.33"), result.stageCompletionPenalty.penalty)
+    assertEquals(BigDecimal("506666.67"), result.stageCompletionPenalty.penalty)
     assertEquals(19, result.stageCompletionPenalty.overdueDays.size)
 
     // Итог
     assertEquals(42, result.totalDaysForCalculation.size)
-    assertEquals(BigDecimal("980000.00"), result.totalPenalty)
+    assertEquals(BigDecimal("1116666.67"), result.totalPenalty)
   }
 
   @Test
   fun `INTRA`() {
-    val request = readRequest("Г-0014_№3_02.12.2025.json")
+    val request = readRequest("70-2025-000014_№3_02.12.2025.json")
     val result = service.calculate(request)
 
     assertEquals(3, result.stageNumber)
-    assertEquals("Г-0014", result.contractNumber)
+    assertEquals("70-2025-000014", result.contractNumber)
     assertEquals(BigDecimal("37793453.05"), result.stageAmount)
     assertEquals(date("02.12.2025"), result.calculationDate)
-    assertEquals(BigDecimal("16.50"), result.keyRatePercent)
 
     // 1. Неустойка по задержке отчётности
     // 1.1 Первая сдача
@@ -177,31 +175,31 @@ class MerDecisionPenaltyServiceRealCasesTest {
       result.reportingDelayPenalty.totalDaysForCalculation
     )
     assertEquals(29, result.reportingDelayPenalty.totalDaysForCalculation.size)
-    assertEquals(BigDecimal("602805.58"), result.reportingDelayPenalty.penalty)
+    assertEquals(BigDecimal("481.50"), result.reportingDelayPenalty.keyRatePercentSum)
+    assertEquals(BigDecimal("606584.92"), result.reportingDelayPenalty.penalty)
 
     // 2. Неустойка по просрочке выполнения работ этапа
     assertEquals(
       dateRange("26.09.2025", "13.10.2025"),
       result.stageCompletionPenalty.overdueDays
     )
-    assertEquals(BigDecimal("374155.19"), result.stageCompletionPenalty.penalty)
+    assertEquals(BigDecimal("385493.22"), result.stageCompletionPenalty.penalty)
     assertEquals(18, result.stageCompletionPenalty.overdueDays.size)
 
     // Итог
     assertEquals(47, result.totalDaysForCalculation.size)
-    assertEquals(BigDecimal("976960.77"), result.totalPenalty)
+    assertEquals(BigDecimal("992078.14"), result.totalPenalty)
   }
 
   @Test
   fun `RUMO`() {
-    val request = readRequest("Г-0042_№1_10.03.2025.json")
+    val request = readRequest("70-2025-000042_№1_10.03.2025.json")
     val result = service.calculate(request)
 
     assertEquals(1, result.stageNumber)
-    assertEquals("Г-0042", result.contractNumber)
+    assertEquals("70-2025-000042", result.contractNumber)
     assertEquals(BigDecimal("145000000"), result.stageAmount)
     assertEquals(date("10.03.2025"), result.calculationDate)
-    assertEquals(BigDecimal("21.00"), result.keyRatePercent)
 
     // 1. Неустойка по задержке отчётности
     // 1.1 Первая сдача
@@ -261,7 +259,8 @@ class MerDecisionPenaltyServiceRealCasesTest {
       result.reportingDelayPenalty.totalDaysForCalculation
     )
     assertEquals(13, result.reportingDelayPenalty.totalDaysForCalculation.size)
-    assertEquals(BigDecimal("1319500.00"), result.reportingDelayPenalty.penalty)
+    assertEquals(BigDecimal("269.00"), result.reportingDelayPenalty.keyRatePercentSum)
+    assertEquals(BigDecimal("1300166.67"), result.reportingDelayPenalty.penalty)
 
     // 2. Неустойка по просрочке выполнения работ этапа
     assertEquals(emptyList<LocalDate>(), result.stageCompletionPenalty.overdueDays)
@@ -270,19 +269,18 @@ class MerDecisionPenaltyServiceRealCasesTest {
 
     // Итог
     assertEquals(13, result.totalDaysForCalculation.size)
-    assertEquals(BigDecimal("1319500.00"), result.totalPenalty)
+    assertEquals(BigDecimal("1300166.67"), result.totalPenalty)
   }
 
   @Test
   fun `AVRORA`() {
-    val request = readRequest("Г-0070_№1_28.08.2026.json")
+    val request = readRequest("70-2026-000070_№1_28.08.2026.json")
     val result = service.calculate(request)
 
     assertEquals(1, result.stageNumber)
-    assertEquals("Г-0070", result.contractNumber)
+    assertEquals("70-2026-000070", result.contractNumber)
     assertEquals(BigDecimal("187500000"), result.stageAmount)
     assertEquals(date("28.08.2026"), result.calculationDate)
-    assertEquals(BigDecimal("14.00"), result.keyRatePercent)
 
     // 1. Неустойка по задержке отчётности
     // 1.1 Первая сдача
@@ -338,7 +336,8 @@ class MerDecisionPenaltyServiceRealCasesTest {
       result.reportingDelayPenalty.totalDaysForCalculation
     )
     assertEquals(6, result.reportingDelayPenalty.totalDaysForCalculation.size)
-    assertEquals(BigDecimal("525000.00"), result.reportingDelayPenalty.penalty)
+    assertEquals(BigDecimal("86.25"), result.reportingDelayPenalty.keyRatePercentSum)
+    assertEquals(BigDecimal("539062.50"), result.reportingDelayPenalty.penalty)
 
     // 2. Неустойка по просрочке выполнения работ этапа
     assertEquals(emptyList<LocalDate>(), result.stageCompletionPenalty.overdueDays)
@@ -347,19 +346,18 @@ class MerDecisionPenaltyServiceRealCasesTest {
 
     // Итог
     assertEquals(6, result.totalDaysForCalculation.size)
-    assertEquals(BigDecimal("525000.00"), result.totalPenalty)
+    assertEquals(BigDecimal("539062.50"), result.totalPenalty)
   }
 
   @Test
   fun `ZTI`() {
-    val request = readRequest("Г-0062_№2_25.06.2026.json")
+    val request = readRequest("70-2026-000062_№2_25.06.2026.json")
     val result = service.calculate(request)
 
     assertEquals(2, result.stageNumber)
-    assertEquals("Г-0062", result.contractNumber)
+    assertEquals("70-2026-000062", result.contractNumber)
     assertEquals(BigDecimal("44255000"), result.stageAmount)
     assertEquals(date("25.06.2026"), result.calculationDate)
-    assertEquals(BigDecimal("14.25"), result.keyRatePercent)
 
     // 1. Неустойка по задержке отчётности
     // 1.1 Первая сдача
@@ -412,31 +410,31 @@ class MerDecisionPenaltyServiceRealCasesTest {
       result.reportingDelayPenalty.totalDaysForCalculation
     )
     assertEquals(3, result.reportingDelayPenalty.totalDaysForCalculation.size)
-    assertEquals(BigDecimal("63063.38"), result.reportingDelayPenalty.penalty)
+    assertEquals(BigDecimal("43.25"), result.reportingDelayPenalty.keyRatePercentSum)
+    assertEquals(BigDecimal("63800.96"), result.reportingDelayPenalty.penalty)
 
     // 2. Неустойка по просрочке выполнения работ этапа
     assertEquals(
       dateRange("16.03.2026", "25.03.2026"),
       result.stageCompletionPenalty.overdueDays
     )
-    assertEquals(BigDecimal("210211.25"), result.stageCompletionPenalty.penalty)
+    assertEquals(BigDecimal("226438.08"), result.stageCompletionPenalty.penalty)
     assertEquals(10, result.stageCompletionPenalty.overdueDays.size)
 
     // Итог
     assertEquals(13, result.totalDaysForCalculation.size)
-    assertEquals(BigDecimal("273274.63"), result.totalPenalty)
+    assertEquals(BigDecimal("290239.04"), result.totalPenalty)
   }
 
   @Test
   fun `ZSL SOYUZ`() {
-    val request = readRequest("Г-0050_№2_17.07.2026.json")
+    val request = readRequest("70-2026-000050_№2_17.07.2026.json")
     val result = service.calculate(request)
 
     assertEquals(2, result.stageNumber)
-    assertEquals("Г-0050", result.contractNumber)
+    assertEquals("70-2026-000050", result.contractNumber)
     assertEquals(BigDecimal("92754966.11"), result.stageAmount)
     assertEquals(date("17.07.2026"), result.calculationDate)
-    assertEquals(BigDecimal("14.25"), result.keyRatePercent)
 
     // 1. Неустойка по задержке отчётности
     // 1.1 Первая сдача
@@ -492,26 +490,26 @@ class MerDecisionPenaltyServiceRealCasesTest {
       result.reportingDelayPenalty.totalDaysForCalculation
     )
     assertEquals(180, result.reportingDelayPenalty.totalDaysForCalculation.size)
-    assertEquals(BigDecimal("7930549.60"), result.reportingDelayPenalty.penalty)
+    assertEquals(BigDecimal("2764.25"), result.reportingDelayPenalty.keyRatePercentSum)
+    assertEquals(BigDecimal("8546597.17"), result.reportingDelayPenalty.penalty)
 
     // 2. Неустойка по просрочке выполнения работ этапа
     assertEquals(
       dateRange("26.11.2025", "16.06.2026"),
       result.stageCompletionPenalty.overdueDays
     )
-    assertEquals(BigDecimal("8943897.61"), result.stageCompletionPenalty.penalty)
+    assertEquals(BigDecimal("9683618.46"), result.stageCompletionPenalty.penalty)
     assertEquals(203, result.stageCompletionPenalty.overdueDays.size)
 
     // Итог
     assertEquals(383, result.totalDaysForCalculation.size)
-    assertEquals(BigDecimal("16874447.21"), result.totalPenalty)
+    assertEquals(BigDecimal("18230215.63"), result.totalPenalty)
   }
 
   private fun readRequest(fileName: String): MerDecisionCalculatePenaltyRequestDto {
-    val json = requireNotNull(javaClass.getResourceAsStream("/test_cases/$fileName")).use {
-      mapper.readTree(it)
-    } as ObjectNode
-    return mapper.treeToValue(json, MerDecisionCalculatePenaltyRequestDto::class.java)
+    return requireNotNull(javaClass.getResourceAsStream("/test_cases/mer_decision/$fileName")).use {
+      mapper.readValue(it, MerDecisionCalculatePenaltyRequestDto::class.java)
+    }
   }
 
   private fun dateRange(start: String, end: String): List<LocalDate> = date(start).datesUntil(date(end).plusDays(1)).toList()

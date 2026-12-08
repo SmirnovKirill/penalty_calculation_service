@@ -7,5 +7,8 @@ data class MerDecisionStageCompletionPenalty(
   val plannedCompletionDate: LocalDate,
   val actualCompletionDate: LocalDate,
   val overdueDays: List<LocalDate>,
+  val keyRatesByDay: Map<LocalDate, BigDecimal>,
   val penalty: BigDecimal,
-)
+) {
+  val keyRatePercentSum: BigDecimal = keyRatesByDay.values.sumOf { it }
+}

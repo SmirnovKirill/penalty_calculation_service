@@ -7,7 +7,6 @@ data class MerDecisionPenaltyCalculationResultDto(
   val contractNumber: String,
   val stageAmount: String,
   val calculationDate: LocalDate,
-  val keyRatePercent: String,
   val reportingDelayPenalty: MerDecisionReportingDelayPenaltyDto,
   val stageCompletionPenalty: MerDecisionStageCompletionPenaltyDto,
   val totalDaysForCalculation: List<LocalDate>,
@@ -23,6 +22,7 @@ data class MerDecisionReportingDelayPenaltyDto(
   val totalOverdueDays: List<LocalDate>,
   val totalDaysToExclude: List<LocalDate>,
   val totalDaysForCalculation: List<LocalDate>,
+  val keyRatePeriods: List<MerDecisionKeyRatePeriodDto>,
   val penalty: String,
 )
 
@@ -46,5 +46,13 @@ data class MerDecisionReportRevisionCaseDto(
 
 data class MerDecisionStageCompletionPenaltyDto(
   val overdueDays: List<LocalDate>,
+  val keyRatePeriods: List<MerDecisionKeyRatePeriodDto>,
   val penalty: String,
+)
+
+data class MerDecisionKeyRatePeriodDto(
+  val startDate: LocalDate,
+  val endDate: LocalDate,
+  val dayCount: Int,
+  val keyRatePercent: String,
 )

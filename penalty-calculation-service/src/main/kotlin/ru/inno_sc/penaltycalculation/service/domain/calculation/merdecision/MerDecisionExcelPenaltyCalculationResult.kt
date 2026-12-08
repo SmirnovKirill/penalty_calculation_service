@@ -6,7 +6,6 @@ import java.time.LocalDate
 
 class MerDecisionExcelPenaltyCalculationResult(val calculationResult: MerDecisionPenaltyCalculationResult) {
   private val reportsByType = calculationResult.reportingDelayPenalty.reportsByType
-  val keyRateFraction: BigDecimal = calculationResult.keyRatePercent.movePointLeft(2)
 
   // 2 важные особенности:
   // 1. Дни берутся не только по исправлениям но еще учитывается и изначальная подача.
@@ -31,12 +30,12 @@ class MerDecisionExcelPenaltyCalculationResult(val calculationResult: MerDecisio
   }
 
   fun referencePenaltyForReport(reportType: MerDecisionReportType): BigDecimal {
-    val days = includedDaysForReport(reportType).size
-    return calculationResult.stageAmount
-      .multiply(keyRateFraction)
-      .multiply(BigDecimal.valueOf(days.toLong()))
-      .divide(PENALTY_DIVISOR, MONEY_SCALE, HALF_UP)
+    val keyRateFractionSum = keyRatePercentSumForReport(reportType).movePointLeft(2)
+    return calculationResult.stageAmount.multiply(keyRateFractionSum).divide(PENALTY_DIVISOR, MONEY_SCALE, HALF_UP)
   }
+
+  private fun keyRatePercentSumForReport(reportType: MerDecisionReportType): BigDecimal =
+    includedDaysForReport(reportType).sumOf(calculationResult.reportingDelayPenalty.keyRatesByDay::getValue)
 
   private companion object {
     val PENALTY_DIVISOR = BigDecimal("300")

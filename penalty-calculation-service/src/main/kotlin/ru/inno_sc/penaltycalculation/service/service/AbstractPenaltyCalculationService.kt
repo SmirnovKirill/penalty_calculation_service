@@ -55,7 +55,7 @@ abstract class AbstractPenaltyCalculationService(
   }
 
   protected companion object {
-    val PENALTY_DIVISOR = BigDecimal("30000")
+    val PENALTY_DIVISOR = BigDecimal("300")
     const val MONEY_SCALE = 2
   }
 }

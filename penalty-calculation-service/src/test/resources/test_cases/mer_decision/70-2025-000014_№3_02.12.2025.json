@@ -1,0 +1,93 @@
+{
+  "formatVersion": 1,
+  "stageNumber": 3,
+  "calculationDate": "02.12.2025",
+  "contractNumber": "70-2025-000014",
+  "stageAmount": "37793453.05",
+  "reportPlannedSubmissionDate": "26.09.2025",
+  "reportActualSubmissionDate": "26.09.2025",
+  "grantReport": {
+    "reportApprovalDate": "01.12.2025",
+    "cases": [
+      {
+        "returnedForRevisionDate": "17.10.2025",
+        "actualSubmissionDate": "22.10.2025",
+        "remarksCorrected": true
+      },
+      {
+        "returnedForRevisionDate": "22.10.2025",
+        "actualSubmissionDate": "30.10.2025",
+        "remarksCorrected": true
+      },
+      {
+        "returnedForRevisionDate": "31.10.2025",
+        "actualSubmissionDate": "18.11.2025",
+        "remarksCorrected": true
+      },
+      {
+        "returnedForRevisionDate": "18.11.2025",
+        "actualSubmissionDate": "18.11.2025",
+        "remarksCorrected": true
+      }
+    ],
+    "daysToExclude": {
+      "days": [],
+      "dayRanges": []
+    }
+  },
+  "extraBudgetReport": {
+    "reportApprovalDate": "01.12.2025",
+    "cases": [
+      {
+        "returnedForRevisionDate": "17.10.2025",
+        "actualSubmissionDate": "22.10.2025",
+        "remarksCorrected": true
+      },
+      {
+        "returnedForRevisionDate": "22.10.2025",
+        "actualSubmissionDate": "30.10.2025",
+        "remarksCorrected": true
+      },
+      {
+        "returnedForRevisionDate": "31.10.2025",
+        "actualSubmissionDate": "18.11.2025",
+        "remarksCorrected": true
+      },
+      {
+        "returnedForRevisionDate": "18.11.2025",
+        "actualSubmissionDate": "18.11.2025",
+        "remarksCorrected": true
+      }
+    ],
+    "daysToExclude": {
+      "days": [],
+      "dayRanges": []
+    }
+  },
+  "technicalReport": {
+    "reportApprovalDate": "28.11.2025",
+    "plannedCompletionDate": "25.09.2025",
+    "actualCompletionDate": "13.10.2025",
+    "cases": [
+      {
+        "returnedForRevisionDate": "15.10.2025",
+        "actualSubmissionDate": "18.11.2025",
+        "remarksCorrected": true
+      },
+      {
+        "returnedForRevisionDate": "21.11.2025",
+        "actualSubmissionDate": "24.11.2025",
+        "remarksCorrected": true
+      },
+      {
+        "returnedForRevisionDate": "24.11.2025",
+        "actualSubmissionDate": "24.11.2025",
+        "remarksCorrected": true
+      }
+    ],
+    "daysToExclude": {
+      "days": [],
+      "dayRanges": []
+    }
+  }
+}

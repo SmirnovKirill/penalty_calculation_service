@@ -20,8 +20,6 @@ class MerDecisionPenaltyCalculationService(
 ) : AbstractPenaltyCalculationService(reportRevisionPlannedDateService) {
   fun calculate(request: MerDecisionCalculatePenaltyRequestDto): MerDecisionPenaltyCalculationResult {
     validator.validate(request, LocalDate.now(clock))
-    val keyRatePercent = keyRateService.rateOn(request.calculationDate)
-
     val reportingDelayPenalty = calculateReportingDelayPenalty(request)
     val stageCompletionPenalty = calculateStageCompletionPenalty(request)
     val totalDaysForCalculation = reportingDelayPenalty.totalDaysForCalculation + stageCompletionPenalty.overdueDays
@@ -30,7 +28,6 @@ class MerDecisionPenaltyCalculationService(
       contractNumber = request.contractNumber,
       calculationDate = request.calculationDate,
       stageAmount = request.stageAmount,
-      keyRatePercent = keyRatePercent,
       reportingDelayPenalty = reportingDelayPenalty,
       stageCompletionPenalty = stageCompletionPenalty,
       stageNumber = request.stageNumber,
@@ -66,6 +63,7 @@ class MerDecisionPenaltyCalculationService(
     val totalOverdueDays = reports.flatMap { it.totalOverdueDays }.distinct().sorted()
     val totalDaysForCalculation = reports.flatMap { it.totalDaysForCalculation }.distinct().sorted()
     val totalDaysToExclude = totalOverdueDays.filterNot { it in totalDaysForCalculation }
+    val keyRatePercentByDay = totalDaysForCalculation.associateWith(keyRateService::rateOn)
     return MerDecisionReportingDelayPenalty(
       reportPlannedSubmissionDate = request.reportPlannedSubmissionDate,
       reportActualSubmissionDate = request.reportActualSubmissionDate,
@@ -76,7 +74,8 @@ class MerDecisionPenaltyCalculationService(
       totalOverdueDays = totalOverdueDays,
       totalDaysToExclude = totalDaysToExclude,
       totalDaysForCalculation = totalDaysForCalculation,
-      penalty = calculatePenalty(request.stageAmount, keyRateService.rateOn(request.calculationDate), totalDaysForCalculation.size),
+      keyRatesByDay = keyRatePercentByDay,
+      penalty = calculatePenalty(request.stageAmount, keyRatePercentByDay),
       totalOverdueDaysRevisionsOnly = totalOverdueDaysRevisionsOnly,
       totalDaysToExcludeRevisionsOnly = totalOverdueDaysRevisionsOnly - totalDaysForCalculationRevisionsOnly.toSet(),
       totalDaysForCalculationRevisionsOnly = totalDaysForCalculationRevisionsOnly,
@@ -106,18 +105,23 @@ class MerDecisionPenaltyCalculationService(
     )
   }
 
-  private fun calculatePenalty(stageAmount: BigDecimal, keyRatePercent: BigDecimal, daysCount: Int): BigDecimal =
-    stageAmount.multiply(keyRatePercent).multiply(BigDecimal.valueOf(daysCount.toLong())).divide(PENALTY_DIVISOR, MONEY_SCALE, HALF_UP)
+  private fun calculatePenalty(stageAmount: BigDecimal, keyRatePercentByDay: Map<LocalDate, BigDecimal>): BigDecimal {
+    val keyRatePercentSum = keyRatePercentByDay.values.sumOf { it }
+    val keyRateFractionSum = keyRatePercentSum.movePointLeft(2)
+    return stageAmount.multiply(keyRateFractionSum).divide(PENALTY_DIVISOR, MONEY_SCALE, HALF_UP)
+  }
 
   fun calculateStageCompletionPenalty(request: MerDecisionCalculatePenaltyRequestDto): MerDecisionStageCompletionPenalty {
     val technicalReport = request.technicalReport
     val overdueDays =
       getCalendarOverdueDays(technicalReport.plannedCompletionDate, technicalReport.actualCompletionDate)
+    val keyRatePercentByDay = overdueDays.associateWith(keyRateService::rateOn)
     return MerDecisionStageCompletionPenalty(
       plannedCompletionDate = technicalReport.plannedCompletionDate,
       actualCompletionDate = technicalReport.actualCompletionDate,
       overdueDays = overdueDays,
-      penalty = calculatePenalty(request.stageAmount, keyRateService.rateOn(request.calculationDate), overdueDays.size),
+      keyRatesByDay = keyRatePercentByDay,
+      penalty = calculatePenalty(request.stageAmount, keyRatePercentByDay),
     )
   }
 }
