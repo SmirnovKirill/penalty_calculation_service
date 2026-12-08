@@ -159,7 +159,7 @@ function contractNumberError(value) {
 
 function stageAmountError(value) {
   return isCompleteAmount(value)
-    ? '' : 'Укажите сумму с точностью до двух знаков после запятой.';
+    ? '' : 'Укажите сумму дебиторской задолженности с точностью до двух знаков после запятой.';
 }
 
 function validateForm() {

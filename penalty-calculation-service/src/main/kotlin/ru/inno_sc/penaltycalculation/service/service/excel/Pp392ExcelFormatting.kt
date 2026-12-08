@@ -70,7 +70,7 @@ internal class Pp392ExcelFormatting(private val styles: ExcelStyles) : AbstractE
         sheet,
         "A1:A2", // Номер пункта расчёта
         "B1:B2", // Количество дней просрочки
-        "C1:C2", // Сумма этапа
+        "C1:C2", // Сумма дебиторской задолженности
         "D1:D2", // Ключевая ставка
         "E1:F2", // Сумма неустойки
         rowOffset = row,
@@ -120,13 +120,13 @@ internal class Pp392ExcelFormatting(private val styles: ExcelStyles) : AbstractE
     sheet.styleCells(styles.tableHeading, "A3:F3", startRow = start) // Шапка таблицы расчёта
     for (row in (start + 3) until total step 2) {
       sheet.styleCells(styles.table, "A1:B2", startRow = row) // Номер пункта и дни просрочки
-      sheet.styleCells(styles.money, "C1:C2", startRow = row) // Сумма этапа
+      sheet.styleCells(styles.money, "C1:C2", startRow = row) // Сумма дебиторской задолженности
       sheet.styleCells(styles.percent, "D1:D2", startRow = row) // Ключевая ставка
       sheet.styleCells(styles.money, "E1:F2", startRow = row) // Сумма неустойки
     }
     sheet.styleCells(styles.totalText, "A1", startRow = total) // Подпись «ИТОГО»
     sheet.styleCells(styles.tableHeading, "B1", startRow = total) // Общее количество дней просрочки
-    sheet.styleCells(styles.totalMoney, "C1", startRow = total) // Сумма этапа в итоговой строке
+    sheet.styleCells(styles.totalMoney, "C1", startRow = total) // Сумма дебиторской задолженности в итоговой строке
     sheet.styleCells(styles.totalPercent, "D1", startRow = total) // Ключевая ставка в итоговой строке
     sheet.styleCells(styles.totalMoney, "E1:F1", startRow = total) // Итоговая неустойка в таблице
     sheet.styleCells(styles.moneyWithoutBorder, "G3", startRow = total) // Итоговая неустойка под таблицей

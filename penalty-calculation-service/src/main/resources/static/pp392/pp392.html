@@ -28,7 +28,7 @@
     </label>
     <fieldset class="calculation-inputs">
       <legend>Данные для расчёта неустойки</legend>
-      <label>Сумма этапа, ₽
+      <label>Сумма дебиторской задолженности, ₽
         <input name="stageAmount" type="text" inputmode="decimal" placeholder="50 000 000.00" required>
       </label>
     </fieldset>
@@ -163,7 +163,7 @@
   <!-- Результат расчёта -->
   <section id="pp392-calculation-result" class="calculation-result" hidden>
     <h2>Расчёт по договору <span data-result-field="contractNumber"></span>, этап <span data-result-field="stageNumber"></span></h2>
-    <p>Дата расчёта: <span data-result-field="calculationDate"></span>. Сумма этапа: <span data-result-field="stageAmount"></span>. Ключевая ставка ЦБ: <span data-result-field="keyRatePercent"></span> на дату расчёта.</p>
+    <p>Дата расчёта: <span data-result-field="calculationDate"></span>. Сумма дебиторской задолженности: <span data-result-field="stageAmount"></span>. Ключевая ставка ЦБ: <span data-result-field="keyRatePercent"></span>% на дату расчёта.</p>
 
     <section class="penalty-stage" data-stage="reportingDelayPenalty">
       <h3>1. Несвоевременное предоставление отчетности</h3>
@@ -253,7 +253,7 @@
       <h3 id="pp392-calculation-summary-heading">3. Итог</h3>
       <div class="calculation-summary">
         <p class="total-days">Всего дней просрочки: <span data-result-field="totalDaysForCalculation.length"></span>.</p>
-        <p>Формула каждого раздела: сумма этапа × ключевая ставка ЦБ / 100 × дни просрочки раздела / 300. Неустойка каждого раздела округляется до копейки по математическим правилам, затем суммы складываются.</p>
+        <p>Формула каждого раздела: сумма дебиторской задолженности × ключевая ставка ЦБ / 100 × дни просрочки раздела / 300. Неустойка каждого раздела округляется до копейки по математическим правилам, затем суммы складываются.</p>
         <p class="penalty-total">Итоговая неустойка: <span data-result-field="reportingDelayPenalty.penalty"></span> + <span data-result-field="stageCompletionPenalty.penalty"></span> = <span data-result-field="totalPenalty"></span></p>
       </div>
     </section>

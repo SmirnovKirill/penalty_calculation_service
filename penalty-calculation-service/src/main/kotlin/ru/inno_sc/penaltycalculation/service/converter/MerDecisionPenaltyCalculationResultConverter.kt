@@ -5,7 +5,6 @@ import ru.inno_sc.penaltycalculation.api.penalty.response.MerDecisionReportRevis
 import ru.inno_sc.penaltycalculation.api.penalty.response.MerDecisionReportRevisionDto
 import ru.inno_sc.penaltycalculation.api.penalty.response.MerDecisionReportingDelayPenaltyDto
 import ru.inno_sc.penaltycalculation.api.penalty.response.MerDecisionStageCompletionPenaltyDto
-import ru.inno_sc.penaltycalculation.service.config.CommonConfig.Companion.DATE_FORMATTER
 import ru.inno_sc.penaltycalculation.service.domain.calculation.merdecision.MerDecisionPenaltyCalculationResult
 import ru.inno_sc.penaltycalculation.service.domain.calculation.merdecision.MerDecisionReportInfo
 import ru.inno_sc.penaltycalculation.service.util.MoneyUtils
@@ -14,7 +13,7 @@ fun MerDecisionPenaltyCalculationResult.toDto(): MerDecisionPenaltyCalculationRe
   stageNumber = stageNumber,
   contractNumber = contractNumber,
   stageAmount = MoneyUtils.formatMoney(stageAmount),
-  calculationDate = calculationDate.format(DATE_FORMATTER),
+  calculationDate = calculationDate,
   keyRatePercent = "${keyRatePercent.stripTrailingZeros().toPlainString()}%",
   reportingDelayPenalty = MerDecisionReportingDelayPenaltyDto(
     initialSubmissionDaysForCalculation = reportingDelayPenalty.initialSubmissionDaysForCalculation,
@@ -38,9 +37,9 @@ private fun MerDecisionReportInfo.toDto() = MerDecisionReportRevisionDto(
   cases = cases.map { case ->
     MerDecisionReportRevisionCaseDto(
       caseNumber = case.caseNumber,
-      returnedForRevisionDate = case.returnedForRevisionDate.format(DATE_FORMATTER),
-      plannedSubmissionDate = case.plannedSubmissionDate.format(DATE_FORMATTER),
-      actualSubmissionDate = case.actualSubmissionDate.format(DATE_FORMATTER),
+      returnedForRevisionDate = case.returnedForRevisionDate,
+      plannedSubmissionDate = case.plannedSubmissionDate,
+      actualSubmissionDate = case.actualSubmissionDate,
       remarksCorrected = case.remarksCorrected,
       overdueDays = case.overdueDays,
       daysToExclude = case.daysToExclude,

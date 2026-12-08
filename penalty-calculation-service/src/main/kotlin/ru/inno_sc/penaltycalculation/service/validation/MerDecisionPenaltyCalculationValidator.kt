@@ -10,7 +10,7 @@ class MerDecisionPenaltyCalculationValidator : AbstractPenaltyCalculationValidat
     require(request.contractNumber.matches(Regex("Г-00(0[1-9]|[1-7][0-9]|80)"))) {
       "Укажите номер договора от Г-0001 до Г-0080."
     }
-    require(request.stageAmount.signum() >= 0) { "Сумма этапа не может быть отрицательной." }
+    require(request.stageAmount.signum() >= 0) { "Сумма дебиторской задолженности не может быть отрицательной." }
     require(request.stageNumber in 1..MAX_STAGE_NUMBER) { "Номер этапа должен быть от 1 до 10." }
     validateDate(request.reportPlannedSubmissionDate, "Плановая дата подачи отчётности", request.calculationDate)
     validateDate(request.reportActualSubmissionDate, "Фактическая дата подачи отчётности", request.calculationDate)

@@ -27,7 +27,7 @@ export function renderCalculation(calculationResult, caseTemplate, penaltyCalcul
   totalDays.querySelector('[data-result-field="totalDaysToExclude"]').textContent = reportingDelayPenalty.totalDaysToExclude.join(', ') || 'нет';
   totalDays.querySelector('[data-result-field="totalDaysForCalculation.length"]').textContent = reportingDelayPenalty.totalDaysForCalculation.length;
   totalDays.querySelector('[data-result-field="totalDaysForCalculation"]').textContent = reportingDelayPenalty.totalDaysForCalculation.join(', ') || 'нет';
-  const keyRatePercent = penaltyCalculationResult.keyRatePercent.replace(/%$/, '');
+  const keyRatePercent = penaltyCalculationResult.keyRatePercent;
   const reportingDelayFormula = reportingDelayPanel.querySelector('[data-reporting-delay-formula]');
   reportingDelayFormula.querySelector('[data-result-field="stageAmount"]').textContent = penaltyCalculationResult.stageAmount;
   reportingDelayFormula.querySelector('[data-result-field="keyRatePercent"]').textContent = keyRatePercent;

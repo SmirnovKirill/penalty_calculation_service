@@ -6,7 +6,7 @@ data class Pp392PenaltyCalculationResultDto(
   val stageNumber: Int,
   val contractNumber: String,
   val stageAmount: String,
-  val calculationDate: String,
+  val calculationDate: LocalDate,
   val keyRatePercent: String,
   val reportingDelayPenalty: Pp392ReportingDelayPenaltyDto,
   val stageCompletionPenalty: Pp392StageCompletionPenaltyDto,
@@ -35,9 +35,9 @@ data class Pp392ReportRevisionDto(
 
 data class Pp392ReportRevisionCaseDto(
   val caseNumber: Int,
-  val returnedForRevisionDate: String,
-  val plannedSubmissionDate: String,
-  val actualSubmissionDate: String,
+  val returnedForRevisionDate: LocalDate,
+  val plannedSubmissionDate: LocalDate,
+  val actualSubmissionDate: LocalDate,
   val remarksCorrected: Boolean,
   val overdueDays: List<LocalDate>,
   val daysToExclude: List<LocalDate>,

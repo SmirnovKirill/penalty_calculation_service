@@ -97,7 +97,7 @@ class MerDecisionExcelPenaltyCalculationService : AbstractExcelService() {
   ) {
     sheet.writeRow(
       "Формула расчета",
-      "Сумма этапа × ключевая ставка ЦБ / 100 × дни просрочки / 300. Сумма округляется математически до копейки.",
+      "Сумма дебиторской задолженности × ключевая ставка ЦБ / 100 × дни просрочки / 300. Сумма округляется математически до копейки.",
     )
     val stageAmount = MoneyUtils.formatMoney(result.stageAmount)
     val keyRatePercent = result.keyRatePercent.stripTrailingZeros().toPlainString()
@@ -297,7 +297,7 @@ class MerDecisionExcelPenaltyCalculationService : AbstractExcelService() {
     sheet.writeRow("Расчет размера неустойки")
     sheet.writeRow()
     val rateHeading = "Ключевая ставка Центрального банка РФ на ${result.calculationDate.format(DATE_FORMATTER)}"
-    sheet.writeRow("Пункт", "Количество дней просрочки", "Сумма этапа", rateHeading, "Сумма неустойки, руб.", "")
+    sheet.writeRow("Пункт", "Количество дней просрочки", "Сумма дебиторской задолженности", rateHeading, "Сумма неустойки, руб.", "")
     val reporting = result.reportingDelayPenalty
     listOf(MerDecisionReportType.GRANT, MerDecisionReportType.EXTRA_BUDGET, MerDecisionReportType.TECHNICAL).forEachIndexed { index, reportType ->
       sheet.writeRow(
@@ -346,7 +346,7 @@ class MerDecisionExcelPenaltyCalculationService : AbstractExcelService() {
       "Регламентное завершение работы",
       "",
       "Количество дней просрочки",
-      "Сумма ДЗ",
+      "Сумма дебиторской задолженности",
       "Ключевая ставка Центрального банка РФ, %",
       "Сумма неустойки, руб.",
       "",

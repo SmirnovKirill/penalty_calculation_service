@@ -11,6 +11,7 @@ import ru.inno_sc.penaltycalculation.service.domain.calculation.pp392.Pp392Repor
 import ru.inno_sc.penaltycalculation.service.domain.calculation.pp392.Pp392ReportType
 import ru.inno_sc.penaltycalculation.service.domain.calculation.pp392.Pp392ReportingDelayPenalty
 import ru.inno_sc.penaltycalculation.service.util.MoneyUtils
+import ru.inno_sc.penaltycalculation.service.util.formatPlainDecimal
 
 class Pp392ExcelPenaltyCalculationService : AbstractExcelService() {
   fun generate(excelResult: Pp392ExcelPenaltyCalculationResult): ByteArray = XSSFWorkbook().use { workbook ->
@@ -46,7 +47,7 @@ class Pp392ExcelPenaltyCalculationService : AbstractExcelService() {
     sheet.writeRow("Номер этапа", result.stageNumber.toString())
     sheet.writeRow("Дата расчёта", result.calculationDate.format(DATE_FORMATTER))
     sheet.writeRow("Сумма дебиторской задолженности", MoneyUtils.formatMoney(result.stageAmount))
-    sheet.writeRow("Ключевая ставка", "${result.keyRatePercent.stripTrailingZeros().toPlainString()}%")
+    sheet.writeRow("Ключевая ставка", "${formatPlainDecimal(result.keyRatePercent)}%")
     sheet.writeRow("Плановая подача отчётности", result.reportingDelayPenalty.reportPlannedSubmissionDate.format(DATE_FORMATTER))
     sheet.writeRow("Фактическая подача отчётности", result.reportingDelayPenalty.reportActualSubmissionDate.format(DATE_FORMATTER))
     sheet.writeRow("Дата планового завершения работ", result.stageCompletionPenalty.plannedCompletionDate.format(DATE_FORMATTER))
@@ -97,10 +98,11 @@ class Pp392ExcelPenaltyCalculationService : AbstractExcelService() {
   ) {
     sheet.writeRow(
       "Формула расчета",
-      "Сумма этапа × ключевая ставка ЦБ / 100 × дни просрочки / 300. Сумма округляется математически до копейки.",
+      "Сумма дебиторской задолженности × ключевая ставка ЦБ / 100 × дни просрочки / 300. " +
+        "Сумма округляется математически до копейки.",
     )
     val stageAmount = MoneyUtils.formatMoney(result.stageAmount)
-    val keyRatePercent = result.keyRatePercent.stripTrailingZeros().toPlainString()
+    val keyRatePercent = formatPlainDecimal(result.keyRatePercent)
     val formattedPenalty = MoneyUtils.formatMoney(penalty)
     sheet.writeRow("Расчёт неустойки $title", "$stageAmount × $keyRatePercent / 100 × $days / 300 = $formattedPenalty")
     sheet.writeStyledRow(styles.reportHeading, "Размер неустойки $title", formattedPenalty)
@@ -292,7 +294,7 @@ class Pp392ExcelPenaltyCalculationService : AbstractExcelService() {
     sheet.writeRow("Расчет размера неустойки")
     sheet.writeRow()
     val rateHeading = "Ключевая ставка Центрального банка РФ на ${result.calculationDate.format(DATE_FORMATTER)}"
-    sheet.writeRow("Пункт", "Количество дней просрочки", "Сумма этапа", rateHeading, "Сумма неустойки, руб.", "")
+    sheet.writeRow("Пункт", "Количество дней просрочки", "Сумма дебиторской задолженности", rateHeading, "Сумма неустойки, руб.", "")
     val reporting = result.reportingDelayPenalty
     listOf(Pp392ReportType.GRANT, Pp392ReportType.EXTRA_BUDGET, Pp392ReportType.TECHNICAL).forEachIndexed { index, reportType ->
       sheet.writeRow(
@@ -341,7 +343,7 @@ class Pp392ExcelPenaltyCalculationService : AbstractExcelService() {
       "Регламентное завершение работы",
       "",
       "Количество дней просрочки",
-      "Сумма ДЗ",
+      "Сумма дебиторской задолженности",
       "Ключевая ставка Центрального банка РФ, %",
       "Сумма неустойки, руб.",
       "",

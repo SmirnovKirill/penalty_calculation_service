@@ -6,7 +6,7 @@ data class MerDecisionPenaltyCalculationResultDto(
   val stageNumber: Int,
   val contractNumber: String,
   val stageAmount: String,
-  val calculationDate: String,
+  val calculationDate: LocalDate,
   val keyRatePercent: String,
   val reportingDelayPenalty: MerDecisionReportingDelayPenaltyDto,
   val stageCompletionPenalty: MerDecisionStageCompletionPenaltyDto,
@@ -35,9 +35,9 @@ data class MerDecisionReportRevisionDto(
 
 data class MerDecisionReportRevisionCaseDto(
   val caseNumber: Int,
-  val returnedForRevisionDate: String,
-  val plannedSubmissionDate: String,
-  val actualSubmissionDate: String,
+  val returnedForRevisionDate: LocalDate,
+  val plannedSubmissionDate: LocalDate,
+  val actualSubmissionDate: LocalDate,
   val remarksCorrected: Boolean,
   val overdueDays: List<LocalDate>,
   val daysToExclude: List<LocalDate>,

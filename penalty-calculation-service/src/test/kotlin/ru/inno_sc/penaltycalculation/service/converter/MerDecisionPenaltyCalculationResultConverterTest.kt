@@ -101,7 +101,7 @@ class MerDecisionPenaltyCalculationResultConverterTest : AbstractTest() {
       stageNumber = 4,
       contractNumber = "Г-0029",
       stageAmount = "1\u00a0000\u00a0000,25\u00a0₽",
-      calculationDate = "28.10.2026",
+      calculationDate = date("28.10.2026"),
       keyRatePercent = "14.5%",
       reportingDelayPenalty = MerDecisionReportingDelayPenaltyDto(
         initialSubmissionDaysForCalculation = initialSubmissionDaysForCalculation,
@@ -109,9 +109,9 @@ class MerDecisionPenaltyCalculationResultConverterTest : AbstractTest() {
           cases = listOf(
             MerDecisionReportRevisionCaseDto(
               caseNumber = 1,
-              returnedForRevisionDate = "12.11.2025",
-              plannedSubmissionDate = "17.11.2025",
-              actualSubmissionDate = "19.11.2025",
+              returnedForRevisionDate = date("12.11.2025"),
+              plannedSubmissionDate = date("17.11.2025"),
+              actualSubmissionDate = date("19.11.2025"),
               remarksCorrected = true,
               overdueDays = grantReportOverdueDays,
               daysToExclude = grantReportDaysToExclude,
